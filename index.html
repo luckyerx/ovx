@@ -1,0 +1,3044 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>OccuViewX (OVX)</title>
+    <style>
+        :root {
+            --bg: #020617;
+            --card: #020617;
+            --border-subtle: #1f2937;
+            --accent: #2563eb;
+            --accent-soft: rgba(37, 99, 235, 0.18);
+            --text: #e5e7eb;
+            --text-soft: #9ca3af;
+            --danger: #ef4444;
+            --success: #22c55e;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+            background: radial-gradient(circle at top, #1f2937 0, #020617 55%, #020617 100%);
+            color: var(--text);
+        }
+        header {
+            position: sticky; top:0; z-index:10;
+            padding: 10px 24px;
+            display:flex; justify-content:space-between; align-items:center;
+            backdrop-filter: blur(16px);
+            background: linear-gradient(to right, rgba(15,23,42,0.97), rgba(15,23,42,0.9));
+            border-bottom:1px solid rgba(148,163,184,0.2);
+        }
+        header .brand {
+            font-weight:700; letter-spacing:0.08em;
+            font-size:0.95rem; text-transform:uppercase;
+            display:flex; align-items:center; gap:8px;
+        }
+        header .brand span.badge{
+            font-weight:500; font-size:0.7rem; padding:2px 8px;
+            border-radius:999px; background:rgba(37,99,235,0.2); color:#bfdbfe;
+        }
+        header nav { display:flex; gap:6px; }
+        header nav button {
+            background:transparent; border:1px solid transparent;
+            border-radius:999px; padding:6px 12px; font-size:0.85rem;
+            color:#9ca3af; cursor:pointer;
+            display:inline-flex; align-items:center; gap:6px;
+            transition:background .15s,border .15s,color .15s;
+        }
+        header nav button:hover {
+            background:rgba(31,41,55,0.9);
+            border-color:rgba(55,65,81,0.8);
+            color:#e5e7eb;
+        }
+        header nav button.active {
+            background:var(--accent-soft);
+            border-color:rgba(37,99,235,0.7);
+            color:#e5e7eb;
+        }
+        main { padding:20px 24px 32px; max-width:1440px; margin:0 auto; }
+        section { display:none; }
+        section.active { display:block; }
+        h1 { font-size:1.5rem; margin-bottom:6px; }
+        h2 { font-size:1.05rem; margin:8px 0; }
+        .hint { font-size:0.78rem; color:var(--text-soft); }
+
+        .card {
+            background: radial-gradient(circle at top left, rgba(37,99,235,0.16), transparent 65%),
+                        radial-gradient(circle at bottom right, rgba(8,47,73,0.5), rgba(15,23,42,0.96));
+            border-radius:16px;
+            padding:16px 18px;
+            border:1px solid rgba(148,163,184,0.25);
+            box-shadow:0 18px 40px rgba(15,23,42,0.9);
+            margin-bottom:18px;
+        }
+        .subcard {
+            background: radial-gradient(circle at top left, rgba(37,99,235,0.08), transparent 70%),
+                        rgba(15,23,42,0.96);
+            border-radius:14px;
+            padding:12px 14px;
+            border:1px solid rgba(55,65,81,0.95);
+        }
+        .grid { display:grid; gap:16px; }
+        .grid-2 { grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); }
+        .grid-3 { grid-template-columns:repeat(3,minmax(0,1fr)); }
+        .side-panel { max-height:520px; overflow:auto; }
+        .side-panel::-webkit-scrollbar{ width:6px; }
+        .side-panel::-webkit-scrollbar-thumb{
+            background:rgba(55,65,81,0.9); border-radius:999px;
+        }
+
+        .field { margin-bottom:10px; }
+        .field label {
+            display:block; font-size:0.75rem; margin-bottom:3px; color:var(--text-soft);
+        }
+        .field input, .field select {
+            width:100%; padding:6px 10px;
+            border-radius:999px; border:1px solid rgba(75,85,99,0.9);
+            background:rgba(15,23,42,0.96); color:var(--text);
+            font-size:0.83rem; outline:none;
+        }
+        .field input:focus, .field select:focus {
+            border-color:var(--accent);
+            box-shadow:0 0 0 1px rgba(37,99,235,0.6);
+        }
+        .field input[type=file]{ padding:4px 8px; }
+
+        .btn {
+            border-radius:999px;
+            border:1px solid transparent;
+            padding:7px 14px;
+            font-size:0.83rem;
+            cursor:pointer;
+            display:inline-flex; align-items:center; justify-content:center;
+            gap:6px;
+            transition:transform .12s, box-shadow .12s, background .12s, border .12s;
+            font-weight:500;
+        }
+        .btn-primary{
+            background:linear-gradient(135deg,#2563eb,#4f46e5);
+            color:#f9fafb;
+            box-shadow:0 10px 25px rgba(37,99,235,0.5);
+        }
+        .btn-primary:hover{
+            transform:translateY(-1px);
+            box-shadow:0 16px 35px rgba(37,99,235,0.65);
+        }
+        .btn-outline{
+            background:rgba(15,23,42,0.96);
+            color:var(--text-soft);
+            border-color:rgba(75,85,99,0.9);
+        }
+        .btn-outline:hover{
+            background:rgba(31,41,55,0.95);
+            color:var(--text);
+        }
+        .btn-ghost{
+            background:transparent;
+            color:var(--text-soft);
+            border-color:transparent;
+        }
+        .btn-ghost:hover{
+            background:rgba(15,23,42,0.88);
+            color:var(--text);
+        }
+        .btn-danger{
+            background:rgba(185,28,28,0.16);
+            color:#fecaca;
+            border-color:rgba(239,68,68,0.7);
+        }
+        .btn-danger:hover{ background:rgba(185,28,28,0.24); }
+
+        .pill{
+            display:inline-flex; align-items:center;
+            border-radius:999px;
+            padding:3px 8px;
+            font-size:0.72rem;
+            background:rgba(15,23,42,0.96);
+            border:1px solid rgba(55,65,81,0.95);
+            color:var(--text-soft);
+        }
+        .pill span.dot{ width:7px;height:7px;border-radius:999px;margin-right:6px; }
+
+        #floorMgmtSection .grid-2{
+            /* LEFT = 0.5   RIGHT = 2.5  → editor is 5× bigger visually */
+            grid-template-columns:minmax(0,0.7fr) minmax(0,2.3fr);
+        }
+
+        #floorMgmtSection .floor-panel{
+            height:420px;  /* or 900px if you want */
+        }
+
+        #bookingSection .grid-2{
+            grid-template-columns:minmax(0,2.0fr) minmax(0,1.0fr);
+        }
+
+        #bookingSection .floor-panel{
+            height:420px;  /* or 900px if you want */
+        }
+
+        /* BOOKING: full-screen map mode */
+        #bookingSection.full-map .grid-2 {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        #bookingSection.full-map .subcard.side-panel {
+            display: none;
+        }
+
+        #bookingSection.full-map .floor-panel {
+            height: calc(100vh - 170px); /* taller map when in full-screen mode */
+        }
+
+        /* Booking filters panel collapsed by default */
+        #bookingFiltersPanel.hidden {
+            display: none;
+        }
+
+
+        /* Floor / map */
+        .floor-panel{
+            height:520px;
+            border-radius:16px;
+            overflow:hidden;
+            border:1px solid rgba(31,41,55,0.95);
+            position:relative;
+            background:radial-gradient(circle at top left,#1f2937,#020617);
+        }
+        .floor-map-wrapper{
+            width:100%;height:100%;position:relative;
+            overflow:hidden;cursor:grab;
+        }
+        .floor-map-wrapper.dragging{ cursor:grabbing; }
+        .floor-map-content{
+            position:absolute;top:0;left:0;
+            transform-origin:0 0;
+        }
+        .floor-map-image{
+            display:block;max-width:none;user-select:none;pointer-events:none;
+            filter:saturate(1.05) contrast(1.02);
+        }
+
+        /* SPACE MARKERS */
+        .space-marker{
+            position:absolute;
+            width:18px;
+            height:18px;
+            border-radius:999px;
+            border:2px solid rgba(15,23,42,0.9);
+            transform:translate(-50%,-50%);
+            cursor:pointer;
+            transition:transform .12s, box-shadow .12s, background .12s;
+        }
+
+        /* FREE = green (glow only if .animated is present) */
+        .space-marker.free{
+            background:rgba(34,197,94,1);
+            box-shadow:0 0 0 4px rgba(34,197,94,0.9);
+        }
+        .space-marker.free.animated{
+            animation:freeGlowStrong 1.4s ease-out infinite,
+                    freeBreath 3.2s ease-in-out infinite;
+        }
+
+        /* BOOKED = red, no glow */
+        .space-marker.booked{
+            background:rgba(248,113,113,0.98);
+            box-shadow:0 0 0 2px rgba(220,38,38,0.9);
+            animation:none !important;
+        }
+
+        /* Hover zoom */
+        .space-marker:hover{
+            transform:translate(-50%,-50%) scale(1.35);
+        }
+
+        /* SPACE LABEL ABOVE MARKER */
+        .space-label {
+            position: absolute;
+            bottom: 20px; /* sits ABOVE the marker */
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 2px 6px;
+            font-size: 0.7rem;
+            background: rgba(15, 23, 42, 0.85);
+            color: white;
+            border-radius: 999px;
+            white-space: nowrap;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.15s ease-out, transform 0.15s ease-out;
+            z-index: 2000;
+        }
+        .space-marker:hover .space-label{
+            opacity:1;
+            transform:translate(-50%,2px);
+        }
+
+        /* Glowing animation for free markers */
+        @keyframes freeGlowStrong{
+            0%{
+                box-shadow:0 0 0 4px rgba(34,197,94,0.85);
+            }
+            50%{
+                box-shadow:0 0 0 22px rgba(34,197,94,0.0);
+            }
+            100%{
+                box-shadow:0 0 0 4px rgba(34,197,94,0.0);
+            }
+        }
+        @keyframes freeBreath{
+            0%, 100% { opacity: 1; }
+            50% { opacity: .85; }
+        }
+
+        .zoom-controls{
+            position:absolute;right:10px;bottom:10px;
+            display:flex;flex-direction:column;gap:6px;
+        }
+        .zoom-controls button{
+            width:32px;height:32px;border-radius:999px;
+            border:1px solid rgba(75,85,99,0.9);
+            background:rgba(15,23,42,0.96);
+            color:#e5e7eb;cursor:pointer;font-size:1.05rem;
+        }
+
+        /* Zones SVG */
+        .zone-svg{
+            position:absolute;
+            top:0;
+            left:0;
+            overflow:visible;
+            pointer-events:none;
+        }
+
+        .zone-svg .zone-shape{
+            pointer-events:auto; /* clickable zones */
+        }
+
+        .zone-label {
+            position: absolute;
+            padding: 2px 6px;
+            background: rgba(15, 23, 42, 0.85);
+            color: #f3f4f6;
+            font-size: 0.75rem;
+            border-radius: 999px;
+            pointer-events: none;
+            white-space: nowrap;
+            backdrop-filter: blur(2px);
+        }
+
+        .zone-label-center {
+            transform: translate(-50%, -50%);
+        }
+
+        .zone-label-topleft {
+            /* no transform – uses raw left/top */
+        }
+
+        /* Building tree */
+        .building-tree { font-size:0.8rem; margin-top:6px; }
+        .building-row{
+            border-radius:10px;
+            padding:6px 8px;
+            margin-bottom:4px;
+            background:rgba(15,23,42,0.96);
+            border:1px solid rgba(55,65,81,0.9);
+        }
+        .building-header{
+            display:flex;justify-content:space-between;align-items:center;
+            cursor:default;
+        }
+        .building-title{ font-weight:500; }
+        .building-code{ font-size:0.7rem;color:var(--text-soft); }
+        .floor-list{ margin-top:4px;padding-left:6px;border-left:1px dashed rgba(55,65,81,0.9); }
+        .floor-row{
+            padding:3px 6px;
+            border-radius:999px;
+            margin:2px 0;
+            cursor:pointer;
+            display:flex;justify-content:space-between;align-items:center;
+        }
+        .floor-row span.label{ font-size:0.78rem; }
+        .floor-row span.code{ font-size:0.7rem;color:var(--text-soft); }
+        .floor-row.active{
+            background:rgba(37,99,235,0.18);
+            border:1px solid rgba(37,99,235,0.7);
+        }
+
+        .space-status-dot{
+            width:7px;height:7px;border-radius:999px;display:inline-block;margin-right:4px;
+        }
+        .dot-booked{ background:#f97316; }
+
+        .booking-list-item{
+            border-bottom:1px dashed rgba(55,65,81,0.9);
+            padding:5px 0;font-size:0.78rem;
+        }
+
+        /* Modals */
+        .modal-overlay{
+            position:fixed;inset:0;
+            background:rgba(15,23,42,0.78);
+            backdrop-filter:blur(10px);
+            display:flex;align-items:center;justify-content:center;
+            z-index:50;
+        }
+        .modal{
+            background:radial-gradient(circle at top left,rgba(37,99,235,0.18),transparent 60%),
+                       rgba(15,23,42,0.98);
+            border-radius:18px;
+            padding:16px 18px 14px;
+            border:1px solid rgba(148,163,184,0.4);
+            width:420px;max-width:calc(100vw - 40px);
+            box-shadow:0 24px 60px rgba(15,23,42,0.9);
+            animation:modalIn .16s ease-out;
+        }
+        .modal-header{
+            display:flex;justify-content:space-between;align-items:center;
+            margin-bottom:10px;
+        }
+        .modal-header h3{ margin:0;font-size:1rem; }
+        .modal-footer{
+            display:flex;justify-content:flex-end;gap:8px;margin-top:10px;
+        }
+        .modal-close{
+            background:transparent;border:none;color:var(--text-soft);
+            cursor:pointer;font-size:1.1rem;
+        }
+        .hidden{ display:none !important; }
+        @keyframes modalIn{
+            from{opacity:0;transform:translateY(6px) scale(.97);}
+            to{opacity:1;transform:translateY(0) scale(1);}
+        }
+
+        .advanced-toggle{
+            margin-top:4px;font-size:0.78rem;
+            cursor:pointer;color:var(--text-soft);
+        }
+        .advanced-toggle span{ text-decoration:underline dotted; }
+    </style>
+</head>
+<body>
+<header>
+    <div class="brand">
+        <span>OccuViewX</span>
+        <span class="badge">OVX</span>
+    </div>
+    <nav>
+        <button class="nav-btn active" data-target="welcomeSection">Welcome</button>
+        <button class="nav-btn" data-target="bookingSection">Book Spaces</button>
+        <button class="nav-btn" data-target="floorMgmtSection">Floor Management</button>
+        <button class="nav-btn" data-target="settingsSection">Settings</button>
+    </nav>
+</header>
+
+<main>
+    <!-- WELCOME -->
+    <section id="welcomeSection" class="active">
+        <div class="card">
+            <div class="grid grid-3">
+                <div>
+                    <h1>Campus occupancy at a glance</h1>
+                    <p class="hint" style="margin-top:4px;">
+                        OVX lets staff book meeting rooms & workstations and see occupancy from Hikvision people counting cameras.
+                    </p>
+                    <div style="margin-top:14px;">
+                        <button class="btn btn-primary" id="goToBookingBtn">Book a space</button>
+                    </div>
+                </div>
+                <div class="subcard">
+                    <h2>Today’s bookings</h2>
+                    <div id="todayBookingsSummary" class="hint" style="font-size:0.8rem;">
+                        No bookings yet.
+                    </div>
+                </div>
+                <div class="subcard">
+                    <h2>Quick tips</h2>
+                    <ul class="hint" style="font-size:0.8rem;padding-left:16px;margin:0;">
+                        <li>Use <b>Book Spaces</b> to book directly from floor maps.</li>
+                        <li>Admins manage buildings, floors, spaces & zones under <b>Floor Management</b>.</li>
+                        <li>Scroll to zoom, drag the map to pan, drag markers to fine-tune positions.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- BOOKING SECTION -->
+    <section id="bookingSection">
+        <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <div>
+                <h1>Book meeting rooms & workstations</h1>
+                <div class="hint">
+                    Select building and floor, then click a space or zone on the map to see details and book.
+                </div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                <button class="btn btn-ghost" id="toggleFullMapBtn" title="Toggle full-screen map" style="font-size:0.75rem;padding:4px 8px;">
+                    ⤢ Full map
+                </button>
+                <div class="pill">
+                    <span class="dot" style="background:#22c55e;"></span>Free (no booking)
+                </div>
+                <div class="pill">
+                    <span class="dot" style="background:#ef4444;"></span>Booked (selected date)
+                </div>
+                <div class="pill">
+                    <span class="dot" style="background:#bbf7d0;"></span>Zone empty
+                </div>
+                <div class="pill">
+                    <span class="dot" style="background:#fecaca;"></span>Zone occupied
+                </div>
+            </div>
+        </div>
+
+            <div class="grid grid-2">
+                <!-- LEFT: MAP -->
+                <div class="subcard">
+                    <h2>Floor map</h2>
+                    <div class="hint" style="margin-bottom:6px;">
+                        Building & floor selection on the right controls which map, spaces & zones you see here.
+                    </div>
+                    <div class="floor-panel">
+                        <div id="bookingFloorWrapper" class="floor-map-wrapper">
+                            <div id="bookingFloorContent" class="floor-map-content">
+                                <img id="bookingFloorImage" class="floor-map-image" src="" alt="Floor Map">
+                                <!-- SVG overlay for zones will be injected here -->
+                            </div>
+                        </div>
+                        <div class="zoom-controls">
+                            <button type="button" data-zoom="in" data-target="bookingFloorWrapper">+</button>
+                            <button type="button" data-zoom="out" data-target="bookingFloorWrapper">−</button>
+                            <button type="button" data-zoom="reset" data-target="bookingFloorWrapper">⤾</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RIGHT: FILTERS + LIST -->
+                <div class="subcard side-panel">
+                    <h2>Find a space</h2>
+
+                    <!-- Filters: collapsed by default -->
+                    <div id="bookingFiltersToggle" class="advanced-toggle">
+                        <span>Show filters</span>
+                    </div>
+
+                    <div id="bookingFiltersPanel" class="hidden" style="margin-top:4px;">
+                        <div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;">
+                            <div class="field">
+                                <label>Building</label>
+                                <select id="bkBuildingSelect"></select>
+                            </div>
+                            <div class="field">
+                                <label>Floor</label>
+                                <select id="bkFloorSelect"></select>
+                            </div>
+                            <div class="field">
+                                <label>Date</label>
+                                <input id="bkDate" type="date">
+                            </div>
+                        </div>
+
+                        <!-- Advanced filters drawer -->
+                        <div class="advanced-toggle" id="advancedToggle">
+                            <span>Show advanced filters</span>
+                        </div>
+                        <div id="advancedFilters" class="hidden" style="margin-top:6px;">
+                            <div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;">
+                                <div class="field">
+                                    <label>Type</label>
+                                    <select id="bkType">
+                                        <option value="">All types</option>
+                                        <option value="meeting-room">Meeting room</option>
+                                        <option value="workstation">Workstation</option>
+                                    </select>
+                                </div>
+                                <div class="field">
+                                    <label>Space / room ID</label>
+                                    <input id="bkRoomCode" placeholder="E1-09-02-MR250">
+                                </div>
+                                <div class="field">
+                                    <label>Facilities (meeting rooms)</label>
+                                    <select id="bkFacility">
+                                        <option value="">Any facilities</option>
+                                        <!-- options injected from settings.meetingFacilities -->
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin:8px 0 10px;">
+                            <button class="btn btn-outline" id="searchSpacesBtn">Apply filters</button>
+                            <span class="hint">Then click a marker or zone on the map.</span>
+                        </div>
+                    </div>
+
+                    <hr>
+                    <h2>My bookings (local)</h2>
+                    <div id="myBookingsList" class="hint" style="font-size:0.8rem;">
+                        No bookings yet.
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- FLOOR MANAGEMENT -->
+    <section id="floorMgmtSection">
+        <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <div>
+                    <h1>Floor management, spaces & zones</h1>
+                    <div class="hint">
+                        Manage buildings, floors, floor maps, spaces and people-count zones. All staff will use these for booking.
+                    </div>
+                </div>
+                <div style="display:flex;gap:6px;">
+                    <button class="btn btn-outline" id="addBuildingBtn">+ Building</button>
+                </div>
+            </div>
+
+            <div class="grid grid-2">
+                <!-- LEFT: CAMPUS STRUCTURE -->
+                <div class="subcard side-panel">
+                    <h2>Campus structure</h2>
+                    <div class="building-tree" id="buildingTree"></div>
+
+                    <hr>
+
+                    <h2>Selected floor</h2>
+                    <div class="hint" id="selectedFloorInfo">
+                        Select a floor to upload a map and configure spaces/zones.
+                    </div>
+
+                    <div id="floorDetailsPanel" class="hidden" style="margin-top:8px;">
+                        <div class="field">
+                            <label>Upload floor map</label>
+                            <input id="fmImageFile" type="file" accept="image/*">
+                        </div>
+                        <div class="field">
+                            <label>Or map image URL</label>
+                            <input id="fmImageUrl" placeholder="https://example.com/floor.png">
+                        </div>
+                        <button class="btn btn-outline" id="fmLoadFloorBtn">Save / refresh map</button>
+                    </div>
+
+                    <hr>
+
+                    <h2>Spaces on this floor</h2>
+                    <div id="fmSpacesList" class="hint" style="font-size:0.8rem;">
+                        No floor selected.
+                    </div>
+
+                    <hr>
+
+                    <h2>Zones on this floor</h2>
+                    <div id="zonesList" class="hint" style="font-size:0.8rem;">
+                        No floor selected.
+                    </div>
+                </div>
+
+                <!-- RIGHT: MAP + ADD SPACE/ZONES -->
+                <div class="subcard">
+                    <div style="display:flex;justify-content:space-between;align-items:center;">
+                        <div>
+                            <h2>Floor map (admin)</h2>
+                            <div class="hint" id="fmHintText">
+                                Select a floor from the left. Drag to move, scroll to zoom. Click “Add space” or “Add zone”.
+                            </div>
+                        </div>
+                        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                            <button class="btn btn-primary" id="addSpaceBtn">+ Add space</button>
+                            <button class="btn btn-outline" id="addZoneRectBtn">+ Zone (rect)</button>
+                            <button class="btn btn-outline" id="addZonePolyBtn">+ Zone (polygon)</button>
+                        </div>
+                    </div>
+                    <div class="floor-panel" style="margin-top:6px;">
+                        <div id="configFloorWrapper" class="floor-map-wrapper">
+                            <div id="configFloorContent" class="floor-map-content">
+                                <img id="configFloorImage" class="floor-map-image" src="" alt="Floor Map">
+                                <!-- SVG overlay for zones will be injected here -->
+                            </div>
+                        </div>
+                        <div class="zoom-controls">
+                            <button type="button" data-zoom="in" data-target="configFloorWrapper">+</button>
+                            <button type="button" data-zoom="out" data-target="configFloorWrapper">−</button>
+                            <button type="button" data-zoom="reset" data-target="configFloorWrapper">⤾</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="settingsSection">
+        <div class="card">
+            <h1>Application settings</h1>
+            <p class="hint" style="margin-bottom:10px;">
+                These settings are stored in this browser only (localStorage). They affect how OVX behaves visually.
+            </p>
+
+            <div class="subcard">
+                <h2>Visual & map behaviour</h2>
+
+                <div class="field">
+                    <label>
+                        <input type="checkbox" id="setAnimateSpaces">
+                        Enable glowing animation for free spaces
+                    </label>
+                </div>
+                <div class="field">
+                    <label>
+                        <input type="checkbox" id="setShowSpaceLabels">
+                        Show labels above markers
+                    </label>
+                </div>
+                <div class="field">
+                    <label>
+                        <input type="checkbox" id="setShowZonePeople">
+                        Show people count in zone labels
+                    </label>
+                </div>
+            </div>
+
+            <div class="subcard" style="margin-top:12px;">
+                <h2>Map layout (info only for now)</h2>
+                <p class="hint">
+                    Width/height for maps is currently controlled via CSS. Later these can be made configurable per-user.
+                </p>
+            </div>
+
+            <div class="subcard" style="margin-top:12px;">
+                <h2>Workstation categories & booking rules</h2>
+                <p class="hint" style="margin-bottom:6px;">
+                    Define workstation categories (e.g. Allocated, Unallocated) and their booking limits.
+                </p>
+                <div id="wsCategoriesContainer" class="hint" style="font-size:0.8rem;"></div>
+            </div>
+
+            <div class="subcard" style="margin-top:12px;">
+                <h2>Meeting room facilities & booking rules</h2>
+                <p class="hint" style="margin-bottom:6px;">
+                    Manage facilities (Projector, Hybrid, etc.) and global meeting room booking limits.
+                </p>
+                <div id="meetingFacilitiesContainer" class="hint" style="font-size:0.8rem;"></div>
+            </div>
+
+            <div class="subcard" style="margin-top:12px;">
+                <h2>Global booking policies</h2>
+                <div class="field">
+                    <label>
+                        <input type="checkbox" id="setAllowMultipleWS">
+                        Allow multiple workstations in the same time slot (per user)
+                    </label>
+                </div>
+                <div class="field">
+                    <label>
+                        <input type="checkbox" id="setAllowMultipleMR">
+                        Allow multiple meeting rooms in the same time slot (per user)
+                    </label>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<!-- BOOKING MODAL -->
+<div id="bookingModalOverlay" class="modal-overlay hidden">
+    <div class="modal">
+        <div class="modal-header">
+            <h3>Book space</h3>
+            <button class="modal-close" data-close="bookingModalOverlay">✕</button>
+        </div>
+        <form id="bookingForm">
+            <input type="hidden" id="bookingSpaceId">
+            <div class="field">
+                <label>Space</label>
+                <input id="bookingSpaceLabel" readonly>
+            </div>
+            <div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;">
+                <div class="field">
+                    <label>Date</label>
+                    <input id="bookingDate" type="date" required>
+                </div>
+                <div class="field">
+                    <label>Your name (demo)</label>
+                    <input id="bookingUser" required placeholder="Staff name">
+                </div>
+            </div>
+            <div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;">
+                <div class="field">
+                    <label>Start time</label>
+                    <input id="bookingStartTime" type="time" required>
+                </div>
+                <div class="field">
+                    <label>End time</label>
+                    <input id="bookingEndTime" type="time" required>
+                </div>
+            </div>
+            <div class="hint" style="margin-top:4px;">
+                Validation for department rules / time windows will be enforced later via backend.
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-ghost" data-close="bookingModalOverlay">Cancel</button>
+                <button type="submit" class="btn btn-primary">Confirm booking</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- SPACE DETAILS MODAL -->
+<div id="spaceDetailsModalOverlay" class="modal-overlay hidden">
+    <div class="modal">
+        <div class="modal-header">
+            <h3>Space details</h3>
+            <button class="modal-close" data-close="spaceDetailsModalOverlay">✕</button>
+        </div>
+        <div id="spaceDetailsBody" style="font-size:0.8rem;"></div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-ghost" data-close="spaceDetailsModalOverlay">Close</button>
+            <button type="button" class="btn btn-primary" id="spaceDetailsBookBtn">Book this space</button>
+        </div>
+    </div>
+</div>
+
+<!-- BUILDING MODAL -->
+<div id="buildingModalOverlay" class="modal-overlay hidden">
+    <div class="modal">
+        <div class="modal-header">
+            <h3 id="buildingModalTitle">Add building</h3>
+            <button class="modal-close" data-close="buildingModalOverlay">✕</button>
+        </div>
+        <form id="buildingForm">
+            <input type="hidden" id="buildingId">
+            <div class="field">
+                <label>Building code (e.g. E1)</label>
+                <input id="buildingCode" required>
+            </div>
+            <div class="field">
+                <label>Building name</label>
+                <input id="buildingName" required placeholder="Main Engineering Building">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-ghost" data-close="buildingModalOverlay">Cancel</button>
+                <button type="submit" class="btn btn-primary">Save</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- FLOOR MODAL -->
+<div id="floorModalOverlay" class="modal-overlay hidden">
+    <div class="modal">
+        <div class="modal-header">
+            <h3 id="floorModalTitle">Add floor</h3>
+            <button class="modal-close" data-close="floorModalOverlay">✕</button>
+        </div>
+        <form id="floorForm">
+            <input type="hidden" id="floorId">
+            <input type="hidden" id="floorBuildingId">
+            <div class="field">
+                <label>Building</label>
+                <input id="floorBuildingLabel" readonly>
+            </div>
+            <div class="field">
+                <label>Floor code (e.g. 09)</label>
+                <input id="floorCode" required>
+            </div>
+            <div class="field">
+                <label>Floor label</label>
+                <input id="floorLabel" placeholder="Level 9" required>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-ghost" data-close="floorModalOverlay">Cancel</button>
+                <button type="submit" class="btn btn-primary">Save</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- CONFIG SPACE MODAL -->
+<div id="configModalOverlay" class="modal-overlay hidden">
+    <div class="modal">
+        <div class="modal-header">
+            <h3 id="configModalTitle">Add space</h3>
+            <button class="modal-close" data-close="configModalOverlay">✕</button>
+        </div>
+        <form id="configSpaceForm">
+            <input type="hidden" id="configSpaceId">
+            <input type="hidden" id="configSpaceX">
+            <input type="hidden" id="configSpaceY">
+            <input type="hidden" id="configFloorId">
+            <div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;">
+                <div class="field">
+                    <label>Building</label>
+                    <input id="configBuilding" readonly>
+                </div>
+                <div class="field">
+                    <label>Floor</label>
+                    <input id="configFloor" readonly>
+                </div>
+            </div>
+            <div class="field">
+                <label>Space code (unique)</label>
+                <input id="configCode" required placeholder="E1-09-02-MR250">
+            </div>
+            <div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;">
+                <div class="field">
+                    <label>Type</label>
+                    <select id="configType">
+                        <option value="meeting-room">Meeting room</option>
+                        <option value="workstation">Workstation</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label>Workstation category (optional)</label>
+                    <select id="configCategory">
+                        <option value="">(not applicable)</option>
+                        <!-- options will be injected from settings.wsCategories -->
+                    </select>
+                </div>
+            </div>
+            <div class="field">
+                <label>Pax capacity (for meeting rooms)</label>
+                <input id="configPax" type="number" min="1">
+            </div>
+            <div class="field" id="configFacilitiesField">
+                <label>Facilities (for meeting rooms)</label>
+                <div id="configFacilitiesContainer" class="hint">
+                    Managed under Settings → Meeting room facilities.
+                </div>
+            </div>
+            <div class="hint">
+                Position is captured from where you clicked on the floor map. You can drag the marker later to fine-tune.
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-ghost" data-close="configModalOverlay">Cancel</button>
+                <button type="button" id="configDeleteBtn" class="btn btn-danger hidden">Delete</button>
+                <button type="submit" class="btn btn-primary">Save</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ZONE MODAL -->
+<div id="zoneModalOverlay" class="modal-overlay hidden">
+    <div class="modal">
+        <div class="modal-header">
+            <h3 id="zoneModalTitle">Add zone</h3>
+            <button class="modal-close" data-close="zoneModalOverlay">✕</button>
+        </div>
+        <form id="zoneForm">
+            <input type="hidden" id="zoneId">
+            <input type="hidden" id="zoneFloorId">
+            <input type="hidden" id="zoneX">
+            <input type="hidden" id="zoneY">
+            <input type="hidden" id="zoneWidth">
+            <input type="hidden" id="zoneHeight">
+            <input type="hidden" id="zoneShapeType">
+            <input type="hidden" id="zonePointsJson">
+            <div class="field">
+                <label>Zone label</label>
+                <input id="zoneLabel" required placeholder="Library entrance zone">
+            </div>
+            <div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;">
+                <div class="field">
+                    <label>Camera ID</label>
+                    <input id="zoneCameraId" placeholder="HIK-CAM-01">
+                </div>
+                <div class="field">
+                    <label>Channel / zone ID</label>
+                    <input id="zoneChannelId" placeholder="1">
+                </div>
+            </div>
+            <div class="field">
+                <label>Linked space (optional)</label>
+                <select id="zoneSpaceId"></select>
+            </div>
+            <div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;">
+                <div class="field">
+                    <label>Demo people count</label>
+                    <input id="zonePeopleCount" type="number" min="0" value="0">
+                </div>
+                <div class="field">
+                    <label>Occupied color (optional)</label>
+                    <input id="zoneColor" type="color" value="#ef4444">
+                </div>
+            </div>
+            <div class="hint">
+                In production this count & color will reflect live occupancy from your <code>PeopleCount</code> API.
+            </div>
+            <div id="zonePreview" style="margin-top:8px;border-radius:8px;border:1px solid rgba(55,65,81,0.9);padding:6px;height:120px;background:rgba(15,23,42,0.9);">
+                <span class="hint">Zone shape preview appears here.</span>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-ghost" data-close="zoneModalOverlay">Cancel</button>
+                <button type="button" id="zoneDeleteBtn" class="btn btn-danger hidden">Delete</button>
+                <button type="submit" class="btn btn-primary">Save</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    /*************** STORAGE & DATA MODEL ***************/
+    const KEY_BUILDINGS = "ovx_buildings_v2";
+    const KEY_FLOORS    = "ovx_floors_v2";
+    const KEY_SPACES    = "ovx_spaces_v2";
+    const KEY_BOOKINGS  = "ovx_bookings_v2";
+    const KEY_ZONES     = "ovx_zones_v2"; // new version (polygon support)
+    const KEY_SETTINGS  = "ovx_settings_v1";
+
+    let buildings = load(KEY_BUILDINGS, []);
+    let floors    = load(KEY_FLOORS, []);
+    let spaces    = load(KEY_SPACES, []);
+    let bookings  = load(KEY_BOOKINGS, []);
+    let zones     = load(KEY_ZONES, []);
+
+    // -------- DEFAULTS for settings (new) ----------
+    const DEFAULT_WS_CATEGORIES = [
+        { id: "ALLOCATED",   label: "Allocated workstation" },
+        { id: "UNALLOCATED", label: "Unallocated workstation" },
+        { id: "ALTERNATIVE", label: "Alternative workspace" },
+        { id: "ASSIGNED",    label: "Assigned space" }
+    ];
+
+    const DEFAULT_MEETING_FACILITIES = [
+        { id: "PROJECTOR",    label: "Projector" },
+        { id: "LED_DISPLAY",  label: "LED display" },
+        { id: "HYBRID",       label: "Hybrid (VC capable)" },
+        { id: "WHITEBOARD",   label: "Whiteboard" }
+    ];
+
+    // Booking rules in hours / days
+    const DEFAULT_BOOKING_RULES = {
+        workstations: {
+            // Per workstation category
+            ALLOCATED:   { maxAdvanceDays: 7,  minAdvanceHours: 0, maxDurationHours: null },
+            UNALLOCATED: { maxAdvanceDays: 7,  minAdvanceHours: 0, maxDurationHours: 4    },
+            ALTERNATIVE: { maxAdvanceDays: 3,  minAdvanceHours: 0, maxDurationHours: 4    },
+            ASSIGNED:    { maxAdvanceDays: 14, minAdvanceHours: 0, maxDurationHours: null }
+        },
+        meetingRooms: {
+            // Single rule for all meeting rooms for now
+            default: { maxAdvanceDays: 30, minAdvanceHours: 0, maxDurationHours: 4 }
+        }
+    };
+
+    const DEFAULT_GLOBAL_BOOKING = {
+        allowMultipleWorkstationsPerSlot: false,
+        allowMultipleMeetingRoomsPerSlot: true
+    };
+
+    // UI settings (per-browser)
+    let settings = load(KEY_SETTINGS, {
+        animateSpaces: true,
+        showSpaceLabels: true,
+        showZonePeopleOnLabel: true,
+        wsCategories: DEFAULT_WS_CATEGORIES,
+        meetingFacilities: DEFAULT_MEETING_FACILITIES,
+        bookingRules: DEFAULT_BOOKING_RULES,
+        globalBooking: DEFAULT_GLOBAL_BOOKING
+    });
+
+    // ensure all new fields exist even for old browsers
+    function ensureSettingsDefaults() {
+        if (!settings.wsCategories) settings.wsCategories = DEFAULT_WS_CATEGORIES.slice();
+        if (!settings.meetingFacilities) settings.meetingFacilities = DEFAULT_MEETING_FACILITIES.slice();
+        if (!settings.bookingRules) settings.bookingRules = JSON.parse(JSON.stringify(DEFAULT_BOOKING_RULES));
+        if (!settings.bookingRules.workstations) settings.bookingRules.workstations = JSON.parse(JSON.stringify(DEFAULT_BOOKING_RULES.workstations));
+        if (!settings.bookingRules.meetingRooms) settings.bookingRules.meetingRooms = JSON.parse(JSON.stringify(DEFAULT_BOOKING_RULES.meetingRooms));
+        if (!settings.globalBooking) settings.globalBooking = { ...DEFAULT_GLOBAL_BOOKING };
+
+        window.ovxSettings = settings;
+        save(KEY_SETTINGS, settings);
+    }
+    ensureSettingsDefaults();
+
+
+    function load(key, fallback){
+        try{
+            const raw = localStorage.getItem(key);
+            return raw ? JSON.parse(raw) : fallback;
+        }catch(e){ return fallback; }
+    }
+    function save(key, value){
+        localStorage.setItem(key, JSON.stringify(value));
+    }
+
+    let selectedBuildingId = null;
+    let selectedFloorId    = null;
+    let placingSpace       = false;
+    let addingRectZone     = false;
+    let polygonMode        = false;
+    let polygonPoints      = [];
+    let polygonDraftShape  = null;
+    let rectDraftShape     = null;
+
+    const DEFAULT_MAP =
+        "https://images.pexels.com/photos/37347/office-freelancer-computer-business-37347.jpeg";
+
+    /*************** INIT SAMPLE IF EMPTY ***************/
+    if (buildings.length === 0){
+        const bId = Date.now();
+        const fId = bId + 1;
+        buildings = [{
+            id: bId,
+            code: "E1",
+            name: "E1 Main Building"
+        }];
+        floors = [{
+            id: fId,
+            buildingId: bId,
+            code: "09",
+            label: "Level 9",
+            mapSrc: DEFAULT_MAP
+        }];
+        spaces = [
+            {
+                id: fId + 1,
+                floorId: fId,
+                code: "E1-09-02-MR250",
+                type: "meeting-room",
+                category: "",
+                pax: 10,
+                x: 420,
+                y: 260,
+                cameraId: null,
+                channelId: null,
+                facilities: ["PROJECTOR", "HYBRID"]
+            },
+            {
+                id: fId + 2,
+                floorId: fId,
+                code: "E1-09-WS001",
+                type: "workstation",
+                category: "UNALLOCATED",
+                pax: null,
+                x: 520,
+                y: 260,
+                cameraId: null,
+                channelId: null,
+                facilities: []
+            }
+        ];
+        zones = [
+            {
+                id: fId + 3,
+                floorId: fId,
+                label: "MR250 zone A",
+                cameraId: "CAM-E1-09-01",
+                channelId: "1",
+                spaceId: spaces[0].id,
+                x: 380,
+                y: 220,
+                width: 120,
+                height: 80,
+                shapeType: "rect",
+                points: null,
+                demoPeopleCount: 3,
+                colorOverride: null
+            }
+        ];
+        save(KEY_BUILDINGS, buildings);
+        save(KEY_FLOORS, floors);
+        save(KEY_SPACES, spaces);
+        save(KEY_ZONES, zones);
+    }
+
+    if (!selectedBuildingId) selectedBuildingId = buildings[0]?.id || null;
+    if (!selectedFloorId){
+        const floorForB = floors.find(f => f.buildingId === selectedBuildingId);
+        selectedFloorId = floorForB ? floorForB.id : (floors[0]?.id || null);
+    }
+
+    /*************** NAVIGATION ***************/
+    const navButtons = document.querySelectorAll(".nav-btn");
+    const sections   = document.querySelectorAll("main > section");
+
+    navButtons.forEach(btn=>{
+        btn.addEventListener("click",()=>{
+            navButtons.forEach(b=>b.classList.remove("active"));
+            btn.classList.add("active");
+            const target = btn.dataset.target;
+            sections.forEach(s=>s.classList.toggle("active",s.id===target));
+            if (target==="bookingSection") renderBookingView();
+            if (target==="floorMgmtSection"){
+                renderBuildingTree();
+                onFloorSelected(selectedFloorId);
+            }
+            if (target==="welcomeSection") updateWelcomeSummary();
+            if (target==="settingsSection") renderSettingsUI();
+        });
+    });
+
+    document.getElementById("goToBookingBtn").addEventListener("click",()=>{
+        document.querySelector('button[data-target="bookingSection"]').click();
+    });
+
+    /*************** PAN & ZOOM ***************/
+    class PanZoom{
+        constructor(wrapperId){
+            this.wrapper = document.getElementById(wrapperId);
+            this.content = this.wrapper.querySelector(".floor-map-content");
+            this.scale = 1;
+            this.minScale = 0.4;
+            this.maxScale = 3;
+            this.tx = 0;
+            this.ty = 0;
+
+            this.isPanning=false;
+            this.startX=0;this.startY=0;
+            this.startTx=0;this.startTy=0;
+
+            this.init();
+        }
+        init(){
+            this.wrapper.addEventListener("wheel",e=>{
+                e.preventDefault();
+                const factor = e.deltaY<0?1.1:0.9;
+                this.zoom(factor,e.offsetX,e.offsetY);
+            });
+            this.wrapper.addEventListener("mousedown",e=>{
+                if (polygonMode || addingRectZone || placingSpace) return;
+                if (e.target.classList.contains("space-marker") ||
+                    e.target.closest(".space-marker")) return;
+                this.isPanning = true;
+                this.wrapper.classList.add("dragging");
+                this.startX = e.clientX;
+                this.startY = e.clientY;
+                this.startTx = this.tx;
+                this.startTy = this.ty;
+            });
+            window.addEventListener("mousemove",e=>{
+                if (!this.isPanning) return;
+                this.tx = this.startTx + (e.clientX - this.startX);
+                this.ty = this.startTy + (e.clientY - this.startY);
+                this.apply();
+            });
+            window.addEventListener("mouseup",()=>{
+                this.isPanning=false;
+                this.wrapper.classList.remove("dragging");
+            });
+            this.apply();
+        }
+        zoom(factor,cx,cy){
+            const old = this.scale;
+            let next = old*factor;
+            next = Math.max(this.minScale,Math.min(this.maxScale,next));
+            if (next===old) return;
+            const rect=this.wrapper.getBoundingClientRect();
+            const ox = cx ?? rect.width/2;
+            const oy = cy ?? rect.height/2;
+            const wx = (ox - this.tx)/old;
+            const wy = (oy - this.ty)/old;
+            this.scale = next;
+            this.tx = ox - wx*this.scale;
+            this.ty = oy - wy*this.scale;
+            this.apply();
+        }
+        reset(){
+            this.scale=1;this.tx=0;this.ty=0;this.apply();
+        }
+        apply(){
+            this.content.style.transform=
+                `translate(${this.tx}px,${this.ty}px) scale(${this.scale})`;
+        }
+        focusOnBounds(bounds) {
+            if (!bounds) return;
+            const rect = this.wrapper.getBoundingClientRect();
+            const padding = 80;
+
+            const bw = Math.max(1, bounds.maxX - bounds.minX);
+            const bh = Math.max(1, bounds.maxY - bounds.minY);
+
+            let scaleX = (rect.width - padding * 2) / bw;
+            let scaleY = (rect.height - padding * 2) / bh;
+            let nextScale = Math.min(scaleX, scaleY);
+
+            nextScale = Math.max(this.minScale, Math.min(this.maxScale, nextScale));
+
+            this.scale = nextScale;
+
+            const cx = (bounds.minX + bounds.maxX) / 2;
+            const cy = (bounds.minY + bounds.maxY) / 2;
+
+            this.tx = rect.width / 2 - cx * this.scale;
+            this.ty = rect.height / 2 - cy * this.scale;
+
+            this.apply();
+        }
+        focusOnPoint(x, y) {
+            const rect = this.wrapper.getBoundingClientRect();
+            this.tx = rect.width / 2 - x * this.scale;
+            this.ty = rect.height / 2 - y * this.scale;
+            this.apply();
+        }
+        toImageCoordinates(clientX,clientY){
+            const rect=this.wrapper.getBoundingClientRect();
+            const x=(clientX-rect.left-this.tx)/this.scale;
+            const y=(clientY-rect.top-this.ty)/this.scale;
+            return {x,y};
+        }
+    }
+
+    const panZoom = {
+        configFloorWrapper: new PanZoom("configFloorWrapper"),
+        bookingFloorWrapper: new PanZoom("bookingFloorWrapper")
+    };
+    document.querySelectorAll(".zoom-controls button").forEach(btn=>{
+        btn.addEventListener("click",()=>{
+            const target = btn.dataset.target;
+            const pz = panZoom[target];
+            if (!pz) return;
+            const action = btn.dataset.zoom;
+            if (action==="in") pz.zoom(1.2);
+            else if (action==="out") pz.zoom(1/1.2);
+            else pz.reset();
+        });
+    });
+
+    /*************** MODALS HELPERS ***************/
+    function openModal(id){ document.getElementById(id).classList.remove("hidden"); }
+    function closeModal(id){ document.getElementById(id).classList.add("hidden"); }
+
+    document.querySelectorAll("[data-close]").forEach(btn=>{
+        btn.addEventListener("click",()=>{
+            closeModal(btn.getAttribute("data-close"));
+        });
+    });
+    ["bookingModalOverlay","buildingModalOverlay","floorModalOverlay",
+     "configModalOverlay","zoneModalOverlay","spaceDetailsModalOverlay"]
+        .forEach(id=>{
+            const overlay = document.getElementById(id);
+            overlay.addEventListener("click",e=>{
+                if (e.target.id===id) closeModal(id);
+            });
+        });
+
+    /*************** BUILDING & FLOOR MGMT ***************/
+    const buildingTreeEl = document.getElementById("buildingTree");
+
+    function getBuildingById(id){ return buildings.find(b=>b.id===id); }
+    function getFloorById(id){ return floors.find(f=>f.id===id); }
+
+    function renderBuildingTree(){
+        buildingTreeEl.innerHTML = "";
+        buildings.forEach(b=>{
+            const bDiv = document.createElement("div");
+            bDiv.className="building-row";
+            const header = document.createElement("div");
+            header.className="building-header";
+            header.innerHTML = `
+                <div>
+                    <div class="building-title">${b.name}</div>
+                    <div class="building-code">${b.code}</div>
+                </div>
+            `;
+            const addFloorBtn = document.createElement("button");
+            addFloorBtn.className="btn btn-ghost";
+            addFloorBtn.style.fontSize="0.7rem";
+            addFloorBtn.style.padding="3px 7px";
+            addFloorBtn.textContent = "+ Floor";
+            addFloorBtn.addEventListener("click",()=>{
+                openFloorModal(null,b.id);
+            });
+            header.appendChild(addFloorBtn);
+            bDiv.appendChild(header);
+
+            const fList = document.createElement("div");
+            fList.className="floor-list";
+            floors.filter(f=>f.buildingId===b.id).forEach(f=>{
+                const fRow = document.createElement("div");
+                fRow.className="floor-row";
+                if (f.id===selectedFloorId) fRow.classList.add("active");
+                fRow.innerHTML = `
+                    <span class="label">${f.label}</span>
+                    <span class="code">${b.code}-${f.code}</span>
+                `;
+                fRow.addEventListener("click",()=>{
+                    selectedBuildingId = b.id;
+                    selectedFloorId = f.id;
+                    onFloorSelected(selectedFloorId);
+                });
+                fList.appendChild(fRow);
+            });
+            bDiv.appendChild(fList);
+            buildingTreeEl.appendChild(bDiv);
+        });
+    }
+
+    function onFloorSelected(floorId){
+        const floor = getFloorById(floorId);
+        const infoEl = document.getElementById("selectedFloorInfo");
+        const panel = document.getElementById("floorDetailsPanel");
+        const configImg = document.getElementById("configFloorImage");
+        const bookingImg= document.getElementById("bookingFloorImage");
+
+        renderBuildingTree();
+
+        if (!floor){
+            infoEl.textContent = "Select a floor to upload a map and configure spaces/zones.";
+            panel.classList.add("hidden");
+            configImg.src = "";
+            bookingImg.src= "";
+            renderFloorConfigView();
+            renderFloorSpacesList();
+            renderZonesList();
+            renderBookingView();
+            return;
+        }
+
+        selectedFloorId = floor.id;
+        selectedBuildingId = floor.buildingId;
+
+        const b = getBuildingById(floor.buildingId);
+        infoEl.textContent = `${b.code} – ${b.name}, floor ${floor.code} (${floor.label})`;
+        panel.classList.remove("hidden");
+
+        const src = floor.mapSrc || DEFAULT_MAP;
+        configImg.src = src;
+        bookingImg.src= src;
+        panZoom.configFloorWrapper.reset();
+        panZoom.bookingFloorWrapper.reset();
+
+        renderFloorConfigView();
+        renderFloorSpacesList();
+        renderZonesList();
+        refreshBookingSelectors();
+        renderBookingView();
+    }
+
+    // Add / Edit building
+    document.getElementById("addBuildingBtn").addEventListener("click",()=>{
+        openBuildingModal(null);
+    });
+    function openBuildingModal(building){
+        document.getElementById("buildingId").value   = building?.id || "";
+        document.getElementById("buildingCode").value = building?.code || "";
+        document.getElementById("buildingName").value = building?.name || "";
+        document.getElementById("buildingModalTitle").textContent =
+            building ? "Edit building" : "Add building";
+        openModal("buildingModalOverlay");
+    }
+    document.getElementById("buildingForm").addEventListener("submit",e=>{
+        e.preventDefault();
+        const id   = document.getElementById("buildingId").value;
+        const code = document.getElementById("buildingCode").value.trim();
+        const name = document.getElementById("buildingName").value.trim();
+        if (!code || !name){ alert("Code and name are required."); return; }
+        const payload = { id: id?Number(id):Date.now(), code, name };
+        const idx = buildings.findIndex(b=>b.id===payload.id);
+        if (idx>=0) buildings[idx]=payload; else buildings.push(payload);
+        save(KEY_BUILDINGS,buildings);
+        closeModal("buildingModalOverlay");
+        if (!selectedBuildingId) selectedBuildingId = payload.id;
+        renderBuildingTree();
+        refreshBookingSelectors();
+    });
+
+    // Add / Edit floor
+    function openFloorModal(floor, buildingId){
+        const b = getBuildingById(buildingId);
+        if (!b){ alert("Building not found."); return; }
+        document.getElementById("floorId").value = floor?.id || "";
+        document.getElementById("floorBuildingId").value = buildingId;
+        document.getElementById("floorBuildingLabel").value = `${b.code} – ${b.name}`;
+        document.getElementById("floorCode").value  = floor?.code || "";
+        document.getElementById("floorLabel").value = floor?.label || "";
+        document.getElementById("floorModalTitle").textContent =
+            floor ? "Edit floor" : "Add floor";
+        openModal("floorModalOverlay");
+    }
+    document.getElementById("floorForm").addEventListener("submit",e=>{
+        e.preventDefault();
+        const id = document.getElementById("floorId").value;
+        const buildingId = Number(document.getElementById("floorBuildingId").value);
+        const code  = document.getElementById("floorCode").value.trim();
+        const label = document.getElementById("floorLabel").value.trim();
+        if (!buildingId || !code || !label){
+            alert("Floor code and label are required.");
+            return;
+        }
+        const old = getFloorById(Number(id));
+        const payload = {
+            id: id?Number(id):Date.now(),
+            buildingId,
+            code,
+            label,
+            mapSrc: old?.mapSrc || DEFAULT_MAP
+        };
+        const idx = floors.findIndex(f=>f.id===payload.id);
+        if (idx>=0) floors[idx]=payload; else floors.push(payload);
+        save(KEY_FLOORS,floors);
+        closeModal("floorModalOverlay");
+        selectedBuildingId = buildingId;
+        selectedFloorId    = payload.id;
+        onFloorSelected(selectedFloorId);
+    });
+
+    // Map upload (per floor)
+    document.getElementById("fmImageFile").addEventListener("change",e=>{
+        const floor = getFloorById(selectedFloorId);
+        if (!floor){ alert("Select a floor first."); return; }
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev=>{
+            floor.mapSrc = ev.target.result;
+            save(KEY_FLOORS,floors);
+            onFloorSelected(floor.id);
+        };
+        reader.readAsDataURL(file);
+    });
+    document.getElementById("fmLoadFloorBtn").addEventListener("click",()=>{
+        const floor = getFloorById(selectedFloorId);
+        if (!floor){ alert("Select a floor first."); return; }
+        const url = document.getElementById("fmImageUrl").value.trim();
+        if (!url){ onFloorSelected(floor.id); return; }
+        floor.mapSrc = url;
+        save(KEY_FLOORS,floors);
+        onFloorSelected(floor.id);
+    });
+
+    /*************** SVG HELPERS FOR ZONES ***************/
+    const configContent  = document.getElementById("configFloorContent");
+    const bookingContent = document.getElementById("bookingFloorContent");
+
+    function getZoneSvg(context){
+        const content = context==="config" ? configContent : bookingContent;
+        let svg = content.querySelector("svg.zone-svg");
+        if (!svg){
+            svg = document.createElementNS("http://www.w3.org/2000/svg","svg");
+            svg.classList.add("zone-svg");
+            //content.insertBefore(svg, content.firstChild);
+            content.appendChild(svg);
+        }
+        const img = context==="config"
+            ? document.getElementById("configFloorImage")
+            : document.getElementById("bookingFloorImage");
+        const w = img.naturalWidth || img.width || img.clientWidth || 800;
+        const h = img.naturalHeight || img.height || img.clientHeight || 600;
+        svg.setAttribute("width", w);
+        svg.setAttribute("height", h);
+        svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+        while(svg.firstChild) svg.removeChild(svg.firstChild);
+        return svg;
+    }
+
+    function colorForZone(z){
+        const occupied = (z.demoPeopleCount || 0) > 0;
+        if (occupied){
+            return z.colorOverride || "#ef4444";
+        }
+        return "#22c55e";
+    }
+
+function renderZonesForFloor(floorId, context){
+    const floor = getFloorById(floorId);
+    const content = context === "config" ? configContent : bookingContent;
+
+    // Clear HTML labels
+    content.querySelectorAll(".zone-label").forEach(el => el.remove());
+
+    const all = zones.filter(z => z.floorId === floorId);
+    const svg = getZoneSvg(context); 
+    const ns  = "http://www.w3.org/2000/svg";
+
+    all.forEach(z => {
+        const shapeType = z.shapeType || (z.points && z.points.length >= 3 ? "polygon" : "rect");
+        const baseColor = colorForZone(z);
+
+        let shape;
+        if (shapeType === "polygon" && z.points && z.points.length >= 3) {
+            shape = document.createElementNS(ns, "polygon");
+            const pts = z.points.map(p => `${p.x},${p.y}`).join(" ");
+            shape.setAttribute("points", pts);
+        } else {
+            shape = document.createElementNS(ns, "rect");
+            shape.setAttribute("x", z.x);
+            shape.setAttribute("y", z.y);
+            shape.setAttribute("width", z.width);
+            shape.setAttribute("height", z.height);
+        }
+
+        shape.classList.add("zone-shape");
+        shape.setAttribute("fill", baseColor);
+        shape.setAttribute("fill-opacity", (z.demoPeopleCount || 0) > 0 ? "0.26" : "0.18");
+        shape.setAttribute("stroke", baseColor);
+        shape.setAttribute("stroke-width", "1.4");
+        shape.dataset.zoneId = z.id;
+
+        // Click handling
+        shape.addEventListener("click", e => {
+            e.stopPropagation();
+            if (context === "config") {
+                openZoneModal(z, false);
+            } else {
+                if (z.spaceId) {
+                    const space = spaces.find(s => s.id === z.spaceId);
+                    if (!space) return;
+                    const sfloor = getFloorById(space.floorId) || floor;
+                    const date = document.getElementById("bkDate").value || new Date().toISOString().slice(0,10);
+                    openSpaceDetailsModal(space, sfloor, date);
+                }
+            }
+        });
+
+        svg.appendChild(shape);
+
+        // ---------- Nicely styled HTML label ----------
+        if (z.label) {
+            const label = document.createElement("div");
+
+            let labelX, labelY;
+
+            if (shapeType === "polygon" && z.points && z.points.length >= 3) {
+                // polygon centroid
+                let area = 0, cx = 0, cy = 0;
+                const pts = z.points;
+                const len = pts.length;
+
+                for (let i = 0; i < len; i++) {
+                    const p1 = pts[i];
+                    const p2 = pts[(i + 1) % len];
+                    const cross = (p1.x * p2.y - p2.x * p1.y);
+                    area += cross;
+                    cx += (p1.x + p2.x) * cross;
+                    cy += (p1.y + p2.y) * cross;
+                }
+                area = area / 2;
+
+                if (area !== 0) {
+                    cx = cx / (6 * area);
+                    cy = cy / (6 * area);
+                } else {
+                    // fallback: average
+                    cx = pts.reduce((a, p) => a + p.x, 0) / len;
+                    cy = pts.reduce((a, p) => a + p.y, 0) / len;
+                }
+
+                labelX = cx;
+                labelY = cy;
+                label.className = "zone-label zone-label-center";
+
+            } else {
+                // rectangle: top-left inside the zone
+                labelX = z.x + 6;
+                labelY = z.y + 6;
+                label.className = "zone-label zone-label-topleft";
+            }
+
+            const count = z.demoPeopleCount || 0;
+            let labelText = z.label;
+
+            // controlled by settings (we'll add this next)
+            if (!window.ovxSettings || window.ovxSettings.showZonePeopleOnLabel) {
+                labelText = `${z.label}  👤 ${count}`;
+            }
+
+            label.textContent = labelText;
+            label.style.left = `${labelX}px`;
+            label.style.top  = `${labelY}px`;
+
+            content.appendChild(label);
+        }
+    });
+
+    return svg;
+}
+
+
+
+    /*************** CONFIG SPACES (ADMIN MAP) ***************/
+    const configWrapper = document.getElementById("configFloorWrapper");
+
+    document.getElementById("addSpaceBtn").addEventListener("click",()=>{
+        if (!selectedFloorId){
+            alert("Select a floor first.");
+            return;
+        }
+        placingSpace = true;
+        addingRectZone = false;
+        polygonMode = false;
+        polygonPoints = [];
+        rectDraftShape = null;
+        polygonDraftShape = null;
+        document.getElementById("fmHintText").textContent =
+            "Add space: click on the floor map to place the new space.";
+    });
+
+    document.getElementById("addZoneRectBtn").addEventListener("click",()=>{
+        if (!selectedFloorId){
+            alert("Select a floor first.");
+            return;
+        }
+        addingRectZone = true;
+        placingSpace = false;
+        polygonMode = false;
+        polygonPoints = [];
+        polygonDraftShape = null;
+        rectDraftShape = null;
+        document.getElementById("fmHintText").textContent =
+            "Add zone (rect): click and drag on the floor map to draw a rectangle.";
+    });
+
+    document.getElementById("addZonePolyBtn").addEventListener("click",()=>{
+        if (!selectedFloorId){
+            alert("Select a floor first.");
+            return;
+        }
+        polygonMode = true;
+        polygonPoints = [];
+        placingSpace = false;
+        addingRectZone = false;
+        rectDraftShape = null;
+        polygonDraftShape = null;
+        document.getElementById("fmHintText").textContent =
+            "Add zone (polygon): click to add vertices, double-click to finish.";
+    });
+
+    // Rect zone drawing
+    configWrapper.addEventListener("mousedown",e=>{
+        if (!addingRectZone) return;
+        const floor = getFloorById(selectedFloorId);
+        if (!floor) return;
+        const pz = panZoom.configFloorWrapper;
+        const pos = pz.toImageCoordinates(e.clientX,e.clientY);
+        const svg = getZoneSvg("config");
+        const ns = "http://www.w3.org/2000/svg";
+        rectDraftShape = document.createElementNS(ns,"rect");
+        rectDraftShape.setAttribute("x", pos.x);
+        rectDraftShape.setAttribute("y", pos.y);
+        rectDraftShape.setAttribute("width", 1);
+        rectDraftShape.setAttribute("height",1);
+        rectDraftShape.setAttribute("fill","#22c55e");
+        rectDraftShape.setAttribute("fill-opacity","0.18");
+        rectDraftShape.setAttribute("stroke","#22c55e");
+        rectDraftShape.setAttribute("stroke-dasharray","4 2");
+        svg.appendChild(rectDraftShape);
+
+        const start = {x:pos.x,y:pos.y};
+        function onMove(ev){
+            const cur = pz.toImageCoordinates(ev.clientX,ev.clientY);
+            const x = Math.min(start.x,cur.x);
+            const y = Math.min(start.y,cur.y);
+            const w = Math.abs(cur.x-start.x);
+            const h = Math.abs(cur.y-start.y);
+            rectDraftShape.setAttribute("x",x);
+            rectDraftShape.setAttribute("y",y);
+            rectDraftShape.setAttribute("width",Math.max(w,2));
+            rectDraftShape.setAttribute("height",Math.max(h,2));
+        }
+        function onUp(ev){
+            window.removeEventListener("mousemove",onMove);
+            window.removeEventListener("mouseup",onUp);
+            addingRectZone = false;
+            document.getElementById("fmHintText").textContent =
+                "Drag to move, scroll to zoom. Click a marker or zone to edit, or 'Add space' / 'Add zone'.";
+
+            const x = parseFloat(rectDraftShape.getAttribute("x"));
+            const y = parseFloat(rectDraftShape.getAttribute("y"));
+            const w = parseFloat(rectDraftShape.getAttribute("width"));
+            const h = parseFloat(rectDraftShape.getAttribute("height"));
+
+            if (w < 5 || h < 5){
+                const svg2 = getZoneSvg("config");
+                // re-render zones, so draft disappears
+                renderFloorConfigView();
+                return;
+            }
+
+            const newZone = {
+                id:null,
+                floorId: floor.id,
+                label:"",
+                cameraId:"",
+                channelId:"",
+                spaceId:null,
+                x,y,width:w,height:h,
+                shapeType:"rect",
+                points:null,
+                demoPeopleCount:0,
+                colorOverride:null
+            };
+            rectDraftShape = null;
+            openZoneModal(newZone,true);
+        }
+        window.addEventListener("mousemove",onMove);
+        window.addEventListener("mouseup",onUp);
+    });
+
+    // Polygon drawing
+    configWrapper.addEventListener("click",e=>{
+        if (!polygonMode) return;
+        const floor = getFloorById(selectedFloorId);
+        if (!floor) return;
+        const pz = panZoom.configFloorWrapper;
+        const pos = pz.toImageCoordinates(e.clientX,e.clientY);
+        polygonPoints.push(pos);
+
+        const svg = getZoneSvg("config");
+        const ns = "http://www.w3.org/2000/svg";
+        if (!polygonDraftShape){
+            polygonDraftShape = document.createElementNS(ns,"polyline");
+            polygonDraftShape.setAttribute("fill","#22c55e");
+            polygonDraftShape.setAttribute("fill-opacity","0.18");
+            polygonDraftShape.setAttribute("stroke","#22c55e");
+            polygonDraftShape.setAttribute("stroke-dasharray","4 2");
+            svg.appendChild(polygonDraftShape);
+        }
+        const pts = polygonPoints.map(p=>`${p.x},${p.y}`).join(" ");
+        polygonDraftShape.setAttribute("points",pts);
+    });
+
+    configWrapper.addEventListener("dblclick",e=>{
+        if (!polygonMode) return;
+        e.preventDefault();
+        const floor = getFloorById(selectedFloorId);
+        if (!floor) return;
+        polygonMode = false;
+        document.getElementById("fmHintText").textContent =
+            "Drag to move, scroll to zoom. Click a marker or zone to edit, or 'Add space' / 'Add zone'.";
+
+        if (!polygonPoints || polygonPoints.length<3){
+            polygonPoints = [];
+            polygonDraftShape = null;
+            renderFloorConfigView();
+            return;
+        }
+        // bounding box
+        const xs = polygonPoints.map(p=>p.x);
+        const ys = polygonPoints.map(p=>p.y);
+        const minX = Math.min(...xs);
+        const maxX = Math.max(...xs);
+        const minY = Math.min(...ys);
+        const maxY = Math.max(...ys);
+        const newZone = {
+            id:null,
+            floorId: floor.id,
+            label:"",
+            cameraId:"",
+            channelId:"",
+            spaceId:null,
+            x:minX,
+            y:minY,
+            width:maxX-minX,
+            height:maxY-minY,
+            shapeType:"polygon",
+            points:polygonPoints.slice(),
+            demoPeopleCount:0,
+            colorOverride:null
+        };
+        polygonPoints = [];
+        polygonDraftShape = null;
+        openZoneModal(newZone,true);
+    });
+
+    // Add space click
+    configWrapper.addEventListener("click",e=>{
+        if (!placingSpace) return;
+        const floor = getFloorById(selectedFloorId);
+        if (!floor) return;
+        const building = getBuildingById(floor.buildingId);
+        const pos = panZoom.configFloorWrapper.toImageCoordinates(e.clientX,e.clientY);
+        placingSpace=false;
+        document.getElementById("fmHintText").textContent =
+            "Drag to move, scroll to zoom. Click a marker or zone to edit, or 'Add space' / 'Add zone'.";
+
+        openConfigModal({
+            id:null,floorId:floor.id,code:"",
+            type:"meeting-room",category:"",pax:"",
+            x:pos.x,y:pos.y
+        }, building, floor, true);
+    });
+
+    function openConfigModal(space, building, floor, isNew){
+        document.getElementById("configSpaceId").value = space.id || "";
+        document.getElementById("configFloorId").value = floor.id;
+        document.getElementById("configSpaceX").value  = space.x;
+        document.getElementById("configSpaceY").value  = space.y;
+        document.getElementById("configBuilding").value = `${building.code} – ${building.name}`;
+        document.getElementById("configFloor").value    = `${floor.code} – ${floor.label}`;
+        document.getElementById("configCode").value     = space.code || "";
+        document.getElementById("configType").value     = space.type || "meeting-room";
+
+        // --- Category select from settings.wsCategories ---
+        const catSelect = document.getElementById("configCategory");
+        catSelect.innerHTML = `<option value="">(not applicable)</option>` +
+            (settings.wsCategories || []).map(c =>
+                `<option value="${c.id}">${c.label} (${c.id})</option>`
+            ).join("");
+        catSelect.value = space.category || "";
+
+        document.getElementById("configPax").value = space.pax || "";
+
+        // ---------- Facilities checkboxes (meeting rooms only) ----------
+        const facilitiesField = document.getElementById("configFacilitiesField");
+        const facilitiesContainer = document.getElementById("configFacilitiesContainer");
+        const spaceFacilities = space.facilities || [];
+
+        function renderFacilitiesForType(type) {
+            if (!facilitiesField || !facilitiesContainer) return;
+
+            if (type !== "meeting-room") {
+                facilitiesField.style.display = "none";
+                return;
+            }
+            facilitiesField.style.display = "block";
+            const allFacilities = settings.meetingFacilities || [];
+            if (allFacilities.length === 0) {
+                facilitiesContainer.innerHTML =
+                    `<span class="hint">No facilities defined. Add them under Settings → Meeting room facilities.</span>`;
+                return;
+            }
+            facilitiesContainer.innerHTML = allFacilities.map(f => {
+                const checked = spaceFacilities.includes(f.id) ? "checked" : "";
+                return `
+                    <label style="display:inline-flex;align-items:center;font-size:0.78rem;margin-right:8px;margin-bottom:4px;gap:4px;">
+                        <input type="checkbox" class="cfgFacilityChk" value="${f.id}" ${checked}>
+                        ${f.label}
+                    </label>
+                `;
+            }).join("");
+        }
+
+        renderFacilitiesForType(space.type || "meeting-room");
+
+        // react when changing type inside modal
+        document.getElementById("configType").onchange = (e) => {
+            renderFacilitiesForType(e.target.value);
+        };
+
+        const delBtn = document.getElementById("configDeleteBtn");
+        document.getElementById("configModalTitle").textContent = isNew ? "Add space" : "Edit space";
+        if (isNew){
+            delBtn.classList.add("hidden");
+            delBtn.onclick=null;
+        }else{
+            delBtn.classList.remove("hidden");
+            delBtn.onclick=()=>{
+                if (confirm("Delete this space and its bookings?")){
+                    spaces = spaces.filter(s=>s.id!==space.id);
+                    bookings = bookings.filter(b=>b.spaceId!==space.id);
+                    zones = zones.map(z=>{
+                        if (z.spaceId===space.id) z.spaceId=null;
+                        return z;
+                    });
+                    save(KEY_SPACES,spaces);
+                    save(KEY_BOOKINGS,bookings);
+                    save(KEY_ZONES,zones);
+                    closeModal("configModalOverlay");
+                    renderFloorConfigView();
+                    renderFloorSpacesList();
+                    renderZonesList();
+                    renderBookingView();
+                    updateWelcomeSummary();
+                }
+            };
+        }
+        openModal("configModalOverlay");
+    }
+
+
+    document.getElementById("configSpaceForm").addEventListener("submit",e=>{
+        e.preventDefault();
+        const id       = document.getElementById("configSpaceId").value;
+        const floorId  = Number(document.getElementById("configFloorId").value);
+        const code     = document.getElementById("configCode").value.trim();
+        const type     = document.getElementById("configType").value;
+        const category = document.getElementById("configCategory").value;
+        const pax      = document.getElementById("configPax").value;
+        const x        = parseFloat(document.getElementById("configSpaceX").value);
+        const y        = parseFloat(document.getElementById("configSpaceY").value);
+
+        if (!floorId || !code || Number.isNaN(x) || Number.isNaN(y)){
+            alert("Code and position are required.");
+            return;
+        }
+
+        // collect facilities from checkboxes
+        let facilities = [];
+        document.querySelectorAll("#configFacilitiesContainer .cfgFacilityChk:checked")
+            .forEach(chk => facilities.push(chk.value));
+
+        const payload = {
+            id: id?Number(id):Date.now(),
+            floorId,
+            code,
+            type,
+            category,
+            pax: pax?Number(pax):null,
+            x,
+            y,
+            cameraId: null,
+            channelId: null,
+            facilities: facilities
+        };
+        const idx = spaces.findIndex(s=>s.id===payload.id);
+        if (idx>=0) spaces[idx]=payload; else spaces.push(payload);
+        save(KEY_SPACES,spaces);
+        closeModal("configModalOverlay");
+        renderFloorConfigView();
+        renderFloorSpacesList();
+        renderZonesList();
+        renderBookingView();
+    });
+
+
+    function attachMarkerDrag(marker, space){
+        const pz = panZoom.configFloorWrapper;
+        let dragging=false,startX,startY;
+        marker.addEventListener("mousedown",e=>{
+            e.stopPropagation();
+            dragging=true;
+            startX=e.clientX;startY=e.clientY;
+            document.body.style.userSelect="none";
+        });
+        window.addEventListener("mousemove",e=>{
+            if (!dragging) return;
+            const dx=e.clientX-startX;
+            const dy=e.clientY-startY;
+            startX=e.clientX;startY=e.clientY;
+            space.x += dx/pz.scale;
+            space.y += dy/pz.scale;
+            marker.style.left = `${space.x}px`;
+            marker.style.top  = `${space.y}px`;
+        });
+        window.addEventListener("mouseup",()=>{
+            if (!dragging) return;
+            dragging=false;
+            document.body.style.userSelect="";
+            const idx=spaces.findIndex(s=>s.id===space.id);
+            if (idx>=0){
+                spaces[idx].x=space.x;
+                spaces[idx].y=space.y;
+                save(KEY_SPACES,spaces);
+                renderBookingView();
+            }
+        });
+    }
+
+    function renderFloorConfigView(){
+        configContent.querySelectorAll(".space-marker").forEach(el=>el.remove());
+        const floor = getFloorById(selectedFloorId);
+        if (!floor) {
+            getZoneSvg("config"); // clears any leftover
+            return;
+        }
+        // Zones via SVG
+        renderZonesForFloor(floor.id,"config");
+
+        // Space markers
+        const floorSpaces = spaces.filter(s=>s.floorId===floor.id);
+        const building = getBuildingById(floor.buildingId);
+
+        floorSpaces.forEach(space=>{
+            const m = document.createElement("div");
+            m.className = "space-marker free";
+            if (settings.animateSpaces) {
+                m.classList.add("animated");
+            }
+            m.style.left = `${space.x}px`;
+            m.style.top  = `${space.y}px`;
+
+            if (settings.showSpaceLabels) {
+                const label = document.createElement("div");
+                label.className="space-label";
+                label.textContent=space.code;
+                m.appendChild(label);
+            }
+            m.addEventListener("click",e=>{
+                e.stopPropagation();
+                openConfigModal(space, building, floor, false);
+            });
+            attachMarkerDrag(m,space);
+            configContent.appendChild(m);
+        });
+    }
+
+    function renderFloorSpacesList(){
+        const list = document.getElementById("fmSpacesList");
+        const floor = getFloorById(selectedFloorId);
+        if (!floor){
+            list.textContent="No floor selected.";
+            return;
+        }
+        const floorSpaces = spaces.filter(s=>s.floorId===floor.id);
+        if (floorSpaces.length===0){
+            list.textContent="No spaces yet. Click “Add space” and place markers on the map.";
+            return;
+        }
+        list.innerHTML = floorSpaces.map(s=>{
+            const typeLabel = s.type==="meeting-room"?"Room":"WS";
+            return `
+                <div style="padding:3px 0;display:flex;justify-content:space-between;align-items:center;">
+                    <span>
+                        <span class="space-status-dot"
+                              style="background:${s.type==="meeting-room"?"#60a5fa":"#a5b4fc"};"></span>
+                        <b>${s.code}</b>
+                        <span class="hint">(${typeLabel}${s.category ? ", "+s.category:""})</span>
+                    </span>
+                    <button class="btn btn-ghost" style="font-size:0.7rem;padding:3px 7px;"
+                            data-edit-space="${s.id}">Edit</button>
+                </div>
+            `;
+        }).join("");
+        list.querySelectorAll("[data-edit-space]").forEach(btn=>{
+            btn.addEventListener("click",()=>{
+                const id=Number(btn.getAttribute("data-edit-space"));
+                const space=spaces.find(s=>s.id===id);
+                const floor=getFloorById(space.floorId);
+                const b=getBuildingById(floor.buildingId);
+                openConfigModal(space,b,floor,false);
+            });
+        });
+    }
+
+    /*************** ZONES LIST + MODAL + PREVIEW ***************/
+    function renderZonesList(){
+        const list = document.getElementById("zonesList");
+        const floor = getFloorById(selectedFloorId);
+        if (!floor){
+            list.textContent="No floor selected.";
+            return;
+        }
+        const floorZones = zones.filter(z=>z.floorId===floor.id);
+        if (floorZones.length===0){
+            list.textContent="No zones yet. Use 'Zone (rect)' or 'Zone (polygon)'.";
+            return;
+        }
+        list.innerHTML = floorZones.map(z=>{
+            const space = z.spaceId ? spaces.find(s=>s.id===z.spaceId) : null;
+            return `
+                <div style="padding:3px 0;display:flex;justify-content:space-between;align-items:center;">
+                    <span>
+                        <span class="space-status-dot"
+                              style="background:${(z.demoPeopleCount||0)>0 ? '#ef4444' : '#22c55e'};"></span>
+                        <b>${z.label}</b>
+                        <span class="hint">• cam ${z.cameraId || '-'} / ch ${z.channelId || '-'}</span>
+                        ${space ? `<span class="hint">• ${space.code}</span>` : ""}
+                    </span>
+                    <button class="btn btn-ghost" style="font-size:0.7rem;padding:3px 7px;"
+                            data-edit-zone="${z.id}">Edit</button>
+                </div>
+            `;
+        }).join("");
+        list.querySelectorAll("[data-edit-zone]").forEach(btn=>{
+            btn.addEventListener("click",()=>{
+                const id=Number(btn.getAttribute("data-edit-zone"));
+                const z=zones.find(zz=>zz.id===id);
+                openZoneModal(z,false);
+            });
+        });
+    }
+
+    function renderZonePreview(zone){
+        const container = document.getElementById("zonePreview");
+        container.innerHTML = "";
+        const ns = "http://www.w3.org/2000/svg";
+        const shapeType = zone.shapeType || (zone.points && zone.points.length>=3 ? "polygon" : "rect");
+        let bbox = {minX: zone.x, minY: zone.y, maxX: zone.x+zone.width, maxY: zone.y+zone.height};
+
+        if (shapeType==="polygon" && zone.points && zone.points.length>=3){
+            const xs = zone.points.map(p=>p.x);
+            const ys = zone.points.map(p=>p.y);
+            bbox.minX = Math.min(...xs); bbox.maxX = Math.max(...xs);
+            bbox.minY = Math.min(...ys); bbox.maxY = Math.max(...ys);
+        }
+
+        const pad = 10;
+        const width = Math.max(40, bbox.maxX - bbox.minX + pad*2);
+        const height= Math.max(40, bbox.maxY - bbox.minY + pad*2);
+
+        const svg = document.createElementNS(ns,"svg");
+        svg.setAttribute("width","100%");
+        svg.setAttribute("height","100%");
+        svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+        container.appendChild(svg);
+
+        const cloneZone = {...zone};
+        const baseColor = colorForZone(cloneZone);
+        let shape;
+        if (shapeType==="polygon" && zone.points && zone.points.length>=3){
+            shape = document.createElementNS(ns,"polygon");
+            const pts = zone.points.map(p=>{
+                return `${(p.x - bbox.minX) + pad},${(p.y - bbox.minY) + pad}`;
+            }).join(" ");
+            shape.setAttribute("points",pts);
+        }else{
+            shape = document.createElementNS(ns,"rect");
+            shape.setAttribute("x", pad);
+            shape.setAttribute("y", pad);
+            shape.setAttribute("width", Math.max(20,bbox.maxX - bbox.minX));
+            shape.setAttribute("height",Math.max(20,bbox.maxY - bbox.minY));
+        }
+        shape.setAttribute("fill",baseColor);
+        shape.setAttribute("fill-opacity",(zone.demoPeopleCount||0)>0 ? "0.26" : "0.18");
+        shape.setAttribute("stroke",baseColor);
+        shape.setAttribute("stroke-width","1.5");
+        svg.appendChild(shape);
+    }
+
+    function openZoneModal(zone,isNew){
+        document.getElementById("zoneId").value        = zone.id || "";
+        document.getElementById("zoneFloorId").value   = zone.floorId;
+        document.getElementById("zoneX").value         = zone.x;
+        document.getElementById("zoneY").value         = zone.y;
+        document.getElementById("zoneWidth").value     = zone.width;
+        document.getElementById("zoneHeight").value    = zone.height;
+        document.getElementById("zoneShapeType").value = zone.shapeType || (zone.points && zone.points.length>=3 ? "polygon" : "rect");
+        document.getElementById("zonePointsJson").value= zone.points ? JSON.stringify(zone.points) : "";
+
+        document.getElementById("zoneLabel").value     = zone.label || "";
+        document.getElementById("zoneCameraId").value  = zone.cameraId || "";
+        document.getElementById("zoneChannelId").value = zone.channelId || "";
+        document.getElementById("zonePeopleCount").value = zone.demoPeopleCount ?? 0;
+        document.getElementById("zoneColor").value = zone.colorOverride || "#ef4444";
+
+        const floorSpaces = spaces.filter(s=>s.floorId===zone.floorId);
+        const select = document.getElementById("zoneSpaceId");
+        select.innerHTML = `<option value="">(not linked)</option>` +
+            floorSpaces.map(s=>`<option value="${s.id}">${s.code}</option>`).join("");
+        select.value = zone.spaceId || "";
+
+        const delBtn = document.getElementById("zoneDeleteBtn");
+        document.getElementById("zoneModalTitle").textContent = isNew ? "Add zone" : "Edit zone";
+        if (isNew){
+            delBtn.classList.add("hidden");
+            delBtn.onclick=null;
+        }else{
+            delBtn.classList.remove("hidden");
+            delBtn.onclick=()=>{
+                if (confirm("Delete this zone?")){
+                    zones = zones.filter(z2=>z2.id!==zone.id);
+                    save(KEY_ZONES,zones);
+                    closeModal("zoneModalOverlay");
+                    renderFloorConfigView();
+                    renderZonesList();
+                    renderBookingView();
+                }
+            };
+        }
+
+        renderZonePreview(zone);
+        openModal("zoneModalOverlay");
+    }
+
+    document.getElementById("zoneForm").addEventListener("submit",e=>{
+        e.preventDefault();
+        const id = document.getElementById("zoneId").value;
+        const floorId = Number(document.getElementById("zoneFloorId").value);
+        const label   = document.getElementById("zoneLabel").value.trim();
+        const cameraId = document.getElementById("zoneCameraId").value.trim();
+        const channelId = document.getElementById("zoneChannelId").value.trim();
+        const spaceIdStr = document.getElementById("zoneSpaceId").value;
+        const demoPeopleCount = Number(document.getElementById("zonePeopleCount").value || 0);
+        const colorOverride = document.getElementById("zoneColor").value || null;
+        const x = parseFloat(document.getElementById("zoneX").value);
+        const y = parseFloat(document.getElementById("zoneY").value);
+        const width = parseFloat(document.getElementById("zoneWidth").value);
+        const height = parseFloat(document.getElementById("zoneHeight").value);
+        const shapeType = document.getElementById("zoneShapeType").value || "rect";
+        const pointsJson = document.getElementById("zonePointsJson").value;
+        let points = null;
+        if (pointsJson){
+            try{ points = JSON.parse(pointsJson); }catch(e){}
+        }
+
+        if (!floorId || !label || Number.isNaN(x) || Number.isNaN(y) ||
+            Number.isNaN(width) || Number.isNaN(height)){
+            alert("Label and geometry are required.");
+            return;
+        }
+        const payload = {
+            id: id?Number(id):Date.now(),
+            floorId,
+            label,
+            cameraId: cameraId || null,
+            channelId: channelId || null,
+            spaceId: spaceIdStr ? Number(spaceIdStr) : null,
+            x,y,width,height,
+            shapeType,
+            points,
+            demoPeopleCount: demoPeopleCount || 0,
+            colorOverride: colorOverride
+        };
+        const idx = zones.findIndex(z=>z.id===payload.id);
+        if (idx>=0) zones[idx]=payload; else zones.push(payload);
+        save(KEY_ZONES,zones);
+        closeModal("zoneModalOverlay");
+        renderFloorConfigView();
+        renderZonesList();
+        renderBookingView();
+    });
+
+    /*************** BOOKING VIEW ***************/
+    const bookingContentDiv = document.getElementById("bookingFloorContent");
+
+    // Filters panel (collapsed by default)
+    const bookingFiltersToggle = document.getElementById("bookingFiltersToggle");
+    const bookingFiltersPanel = document.getElementById("bookingFiltersPanel");
+
+    bookingFiltersToggle.addEventListener("click", () => {
+        const isHidden = bookingFiltersPanel.classList.contains("hidden");
+        bookingFiltersPanel.classList.toggle("hidden", !isHidden);
+        bookingFiltersToggle.innerHTML = isHidden
+            ? '<span>Hide filters</span>'
+            : '<span>Show filters</span>';
+    });
+
+    // Advanced filters drawer
+    const advToggle = document.getElementById("advancedToggle");
+    const advPanel = document.getElementById("advancedFilters");
+
+    advToggle.addEventListener("click", () => {
+        const isHidden = advPanel.classList.contains("hidden");
+        advPanel.classList.toggle("hidden", !isHidden);
+        advToggle.innerHTML = isHidden
+            ? '<span>Hide advanced filters</span>'
+            : '<span>Show advanced filters</span>';
+    });
+
+    // building & floor dropdowns on booking screen
+    const bkBuildingSelect = document.getElementById("bkBuildingSelect");
+    const bkFloorSelect    = document.getElementById("bkFloorSelect");
+
+    function refreshBookingSelectors(){
+        bkBuildingSelect.innerHTML = "";
+        buildings.forEach(b=>{
+            const opt=document.createElement("option");
+            opt.value=b.id;
+            opt.textContent=`${b.code} – ${b.name}`;
+            bkBuildingSelect.appendChild(opt);
+        });
+        if (!selectedBuildingId) selectedBuildingId = buildings[0]?.id || null;
+        if (selectedBuildingId) bkBuildingSelect.value = selectedBuildingId;
+
+        const floorsForB = floors.filter(f=>f.buildingId===selectedBuildingId);
+        bkFloorSelect.innerHTML = "";
+        floorsForB.forEach(f=>{
+            const opt=document.createElement("option");
+            opt.value=f.id;
+            opt.textContent=`${f.code} – ${f.label}`;
+            bkFloorSelect.appendChild(opt);
+        });
+        if (!selectedFloorId || !floorsForB.some(f=>f.id===selectedFloorId)){
+            selectedFloorId = floorsForB[0]?.id || selectedFloorId;
+        }
+        if (selectedFloorId) bkFloorSelect.value = selectedFloorId;
+    }
+
+    const bookingSectionEl = document.getElementById("bookingSection");
+    const toggleFullMapBtn = document.getElementById("toggleFullMapBtn");
+
+    if (toggleFullMapBtn) {
+        toggleFullMapBtn.addEventListener("click", () => {
+            const isFull = bookingSectionEl.classList.toggle("full-map");
+            toggleFullMapBtn.textContent = isFull ? "↙ Exit full map" : "⤢ Full map";
+        });
+    }
+
+
+    bkBuildingSelect.addEventListener("change",()=>{
+        selectedBuildingId = Number(bkBuildingSelect.value);
+        const floorsForB = floors.filter(f=>f.buildingId===selectedBuildingId);
+        selectedFloorId = floorsForB[0]?.id || null;
+        refreshBookingSelectors();
+        onFloorSelected(selectedFloorId);
+    });
+    bkFloorSelect.addEventListener("change",()=>{
+        selectedFloorId = Number(bkFloorSelect.value);
+        onFloorSelected(selectedFloorId);
+    });
+
+    document.getElementById("searchSpacesBtn").addEventListener("click",()=>{
+        renderBookingView(true);
+    });
+
+    function renderBookingView(autoFocus = false){
+        bookingContentDiv.querySelectorAll(".space-marker").forEach(el=>el.remove());
+        const floor = getFloorById(selectedFloorId);
+        if (!floor){
+            getZoneSvg("booking"); // clear
+            renderBookingsSummary();
+            updateWelcomeSummary();
+            return;
+        }
+
+        const selectedDate = document.getElementById("bkDate").value;
+        const type = document.getElementById("bkType")?.value || "";
+        const codeSearch = document.getElementById("bkRoomCode")?.value.trim().toLowerCase() || "";
+        const facilityFilter = document.getElementById("bkFacility")?.value || "";
+
+        // Zones via SVG (with occupancy color)
+        renderZonesForFloor(floor.id,"booking");
+
+        const floorSpaces = spaces.filter(s => {
+            if (s.floorId !== floor.id) return false;
+            if (type && s.type !== type) return false;
+            if (codeSearch && !s.code.toLowerCase().includes(codeSearch)) return false;
+
+            // facilities filter applies only to meeting rooms
+            if (facilityFilter) {
+                if (s.type !== "meeting-room") return false;
+                const facs = s.facilities || [];
+                if (!facs.includes(facilityFilter)) return false;
+            }
+            return true;
+        });
+
+        let bounds = null;
+
+        floorSpaces.forEach(space => {
+            const m = document.createElement("div");
+            m.className = "space-marker";
+            m.style.left = `${space.x}px`;
+            m.style.top = `${space.y}px`;
+
+            if (settings.showSpaceLabels) {
+                const label = document.createElement("div");
+                label.className = "space-label";
+                label.textContent = space.code;
+                m.appendChild(label);
+            }
+
+            const hasBooking = selectedDate && bookings.some(
+                b => b.spaceId === space.id && b.date === selectedDate
+            );
+
+            if (hasBooking) {
+                m.classList.add("booked");
+            } else {
+                m.classList.add("free");
+                if (settings.animateSpaces) {
+                    m.classList.add("animated");
+                }
+            }
+
+            // SNAP MAP TO MARKER ON CLICK
+            m.addEventListener("click", e => {
+                e.stopPropagation();
+                // snap the map so this marker is centered
+                panZoom.bookingFloorWrapper.focusOnPoint(space.x, space.y);
+                openSpaceDetailsModal(space, floor, selectedDate);
+            });
+
+            bookingContentDiv.appendChild(m);
+
+            // update bounds for auto-focus
+            if (!bounds) {
+                bounds = { minX: space.x, maxX: space.x, minY: space.y, maxY: space.y };
+            } else {
+                bounds.minX = Math.min(bounds.minX, space.x);
+                bounds.maxX = Math.max(bounds.maxX, space.x);
+                bounds.minY = Math.min(bounds.minY, space.y);
+                bounds.maxY = Math.max(bounds.maxY, space.y);
+            }
+        });
+
+        // auto-focus the map on filtered spaces when requested
+        if (autoFocus && bounds && floorSpaces.length > 0) {
+            panZoom.bookingFloorWrapper.focusOnBounds(bounds);
+        }
+
+        renderBookingsSummary();
+        updateWelcomeSummary();
+
+    }
+
+    /*************** SPACE DETAILS MODAL ***************/
+    function openSpaceDetailsModal(space,floor,selectedDate){
+        const building = getBuildingById(floor.buildingId);
+        const detailsEl = document.getElementById("spaceDetailsBody");
+        const date = selectedDate || new Date().toISOString().slice(0,10);
+
+        const dayBookings = bookings
+            .filter(b=>b.spaceId===space.id && b.date===date)
+            .sort((a,b)=>a.startTime.localeCompare(b.startTime));
+
+        const linkedZones = zones.filter(z=>z.spaceId===space.id);
+        const totalPeople = linkedZones.reduce((sum,z)=>sum+(z.demoPeopleCount||0),0);
+
+        const allFacilities = settings.meetingFacilities || [];
+        const facilityMap = Object.fromEntries(allFacilities.map(f=>[f.id, f.label]));
+        const facs = space.facilities || [];
+        const facLabels = facs.map(id => facilityMap[id] || id);
+
+        let html = `
+            <div style="margin-bottom:6px;">
+                <div><b>${space.code}</b></div>
+                <div class="hint">${building.code}-${floor.code} (${floor.label}) • ${space.type==="meeting-room" ? "Meeting room" : "Workstation"}</div>
+                ${space.category ? `<div class="hint">Category: ${space.category}</div>` : ""}
+                ${space.type==="meeting-room" && space.pax ? `<div class="hint">Capacity: ${space.pax} pax</div>` : ""}
+                ${
+                    space.type==="meeting-room" && facLabels.length
+                        ? `<div class="hint">Facilities: ${facLabels.join(", ")}</div>`
+                        : ""
+                }
+            </div>
+            <hr>
+            <div style="margin-bottom:6px;">
+                <b>Bookings on ${date}</b><br>
+        `;
+
+        if (dayBookings.length===0){
+            html += `<span class="hint">No bookings for this date.</span>`;
+        }else{
+            html += dayBookings.map(b=>{
+                return `
+                    <div style="margin-top:2px;">
+                        <span class="space-status-dot dot-booked"></span>
+                        ${b.startTime}–${b.endTime}
+                        <span class="hint">• ${b.user}</span>
+                    </div>
+                `;
+            }).join("");
+        }
+        html += `</div><hr>`;
+
+        html += `<div><b>People counting (zones)</b><br>`;
+        if (linkedZones.length===0){
+            html += `<span class="hint">No linked people-count zones. Configure zones in Floor Management.</span>`;
+        }else{
+            html += linkedZones.map(z=>{
+                const occupied = (z.demoPeopleCount||0) > 0;
+                return `
+                    <div style="margin-top:2px;">
+                        <span class="space-status-dot"
+                            style="background:${occupied?"#ef4444":"#22c55e"};"></span>
+                        ${z.label}
+                        <span class="hint">• cam ${z.cameraId || '-'} / ch ${z.channelId || '-'}</span>
+                        <span class="hint">• count: ${z.demoPeopleCount || 0}</span>
+                    </div>
+                `;
+            }).join("");
+            html += `<div style="margin-top:4px;" class="hint">Total people (demo): <b>${totalPeople}</b></div>`;
+        }
+        html += `</div>`;
+
+        detailsEl.innerHTML = html;
+
+        const bookBtn = document.getElementById("spaceDetailsBookBtn");
+        bookBtn.onclick = ()=>{
+            closeModal("spaceDetailsModalOverlay");
+            openBookingModal(space,floor,date);
+        };
+
+        openModal("spaceDetailsModalOverlay");
+    }
+
+
+    /*************** BOOKING MODAL ***************/
+    function openBookingModal(space,floor,date){
+        const building = getBuildingById(floor.buildingId);
+        document.getElementById("bookingSpaceId").value    = space.id;
+        document.getElementById("bookingSpaceLabel").value =
+            `${space.code} • ${building.code}-${floor.code} (${floor.label})`;
+        document.getElementById("bookingDate").value       = date || new Date().toISOString().slice(0,10);
+        document.getElementById("bookingUser").value       = "";
+        document.getElementById("bookingStartTime").value  = "";
+        document.getElementById("bookingEndTime").value    = "";
+        openModal("bookingModalOverlay");
+    }
+
+    document.getElementById("bookingForm").addEventListener("submit",e=>{
+        e.preventDefault();
+        const spaceId = Number(document.getElementById("bookingSpaceId").value);
+        const date    = document.getElementById("bookingDate").value;
+        const user    = document.getElementById("bookingUser").value.trim();
+        const start   = document.getElementById("bookingStartTime").value;
+        const end     = document.getElementById("bookingEndTime").value;
+
+        if (!spaceId || !date || !user || !start || !end){
+            alert("Please fill in all fields.");
+            return;
+        }
+        if (end<=start){
+            alert("End time must be after start time.");
+            return;
+        }
+
+        const space = spaces.find(s => s.id === spaceId);
+        if (!space){
+            alert("Space not found.");
+            return;
+        }
+
+        // ---- Build JS Date objects for rule checks ----
+        const startDateTime = new Date(`${date}T${start}`);
+        const endDateTime   = new Date(`${date}T${end}`);
+        const now = new Date();
+
+        const millisToStart = startDateTime.getTime() - now.getTime();
+        const hoursToStart  = millisToStart / (1000 * 60 * 60);
+        const daysToStart   = millisToStart / (1000 * 60 * 60 * 24);
+        const durationHours = (endDateTime.getTime() - startDateTime.getTime()) / (1000 * 60 * 60);
+
+        // ---- Booking rules per type/category ----
+        let rule = null;
+        if (space.type === "workstation") {
+            const catId = space.category || "";
+            rule = settings.bookingRules.workstations[catId] || null;
+        } else if (space.type === "meeting-room") {
+            rule = settings.bookingRules.meetingRooms.default || null;
+        }
+
+        if (rule) {
+            if (rule.maxAdvanceDays != null && daysToStart > rule.maxAdvanceDays) {
+                alert(`You can only book this ${space.type === "meeting-room" ? "meeting room" : "workstation"} up to ${rule.maxAdvanceDays} day(s) in advance.`);
+                return;
+            }
+            if (rule.minAdvanceHours != null && hoursToStart < rule.minAdvanceHours) {
+                alert(`Please book at least ${rule.minAdvanceHours} hour(s) before the start time.`);
+                return;
+            }
+            if (rule.maxDurationHours != null && durationHours > rule.maxDurationHours) {
+                alert(`Maximum booking duration for this ${space.type === "meeting-room" ? "meeting room" : "workstation"} is ${rule.maxDurationHours} hour(s).`);
+                return;
+            }
+        }
+
+        // ---- Per-user overlapping rules (same time slot) ----
+        const overlap = (aStart, aEnd, bStart, bEnd) =>
+            aStart < bEnd && bStart < aEnd; // strict overlap
+
+        const userBookingsSameDay = bookings.filter(b => b.user === user && b.date === date);
+
+        if (space.type === "workstation" && !settings.globalBooking.allowMultipleWorkstationsPerSlot) {
+            const anyWSOverlap = userBookingsSameDay.some(b => {
+                const otherSpace = spaces.find(s => s.id === b.spaceId);
+                if (!otherSpace || otherSpace.type !== "workstation") return false;
+                return overlap(start, end, b.startTime, b.endTime);
+            });
+            if (anyWSOverlap) {
+                alert("You already have a workstation booked in this time slot.");
+                return;
+            }
+        }
+
+        if (space.type === "meeting-room" && !settings.globalBooking.allowMultipleMeetingRoomsPerSlot) {
+            const anyMROverlap = userBookingsSameDay.some(b => {
+                const otherSpace = spaces.find(s => s.id === b.spaceId);
+                if (!otherSpace || otherSpace.type !== "meeting-room") return false;
+                return overlap(start, end, b.startTime, b.endTime);
+            });
+            if (anyMROverlap) {
+                alert("You already have a meeting room booked in this time slot.");
+                return;
+            }
+        }
+
+        // ---- If everything passes, save booking ----
+        bookings.push({ id:Date.now(), spaceId, date, startTime:start, endTime:end, user });
+        save(KEY_BOOKINGS,bookings);
+        document.getElementById("bkDate").value = date;
+        closeModal("bookingModalOverlay");
+        renderBookingView();
+    });
+
+
+    function renderBookingsSummary(){
+        const list = document.getElementById("myBookingsList");
+        if (bookings.length===0){
+            list.textContent="No bookings yet.";
+            return;
+        }
+        list.innerHTML = bookings.slice().reverse().map(b=>{
+            const s = spaces.find(sp=>sp.id===b.spaceId);
+            const f = s && getFloorById(s.floorId);
+            const bld = f && getBuildingById(f.buildingId);
+            const locLabel = (bld && f) ? `${bld.code}-${f.code}` : "";
+            return `
+                <div class="booking-list-item">
+                    <span class="space-status-dot dot-booked"></span>
+                    <b>${s ? s.code : "(deleted space)"}</b><br>
+                    ${b.date} ${b.startTime}–${b.endTime}
+                    <span class="hint">• ${locLabel} • ${b.user}</span>
+                </div>
+            `;
+        }).join("");
+    }
+
+    function updateWelcomeSummary(){
+        const el = document.getElementById("todayBookingsSummary");
+        if (bookings.length===0){
+            el.textContent="No bookings yet.";
+            return;
+        }
+        const today = new Date().toISOString().slice(0,10);
+        const todays = bookings.filter(b=>b.date===today);
+        if (todays.length===0){
+            el.textContent="No bookings for today.";
+            return;
+        }
+        el.innerHTML = todays.map(b=>{
+            const s = spaces.find(sp=>sp.id===b.spaceId);
+            return `
+                <div>
+                    <span class="space-status-dot dot-booked"></span>
+                    ${b.startTime}–${b.endTime} • ${s ? s.code : "(space)"} •
+                    <span class="hint">${b.user}</span>
+                </div>
+            `;
+        }).join("");
+    }
+
+
+    function renderSettingsUI(){
+        const chkAnimate = document.getElementById("setAnimateSpaces");
+        const chkLabels  = document.getElementById("setShowSpaceLabels");
+        const chkZonePc  = document.getElementById("setShowZonePeople");
+        const chkMultiWS = document.getElementById("setAllowMultipleWS");
+        const chkMultiMR = document.getElementById("setAllowMultipleMR");
+
+        if (chkAnimate) chkAnimate.checked = !!settings.animateSpaces;
+        if (chkLabels)  chkLabels.checked  = !!settings.showSpaceLabels;
+        if (chkZonePc)  chkZonePc.checked  = !!settings.showZonePeopleOnLabel;
+
+        if (chkMultiWS) chkMultiWS.checked = !!settings.globalBooking.allowMultipleWorkstationsPerSlot;
+        if (chkMultiMR) chkMultiMR.checked = !!settings.globalBooking.allowMultipleMeetingRoomsPerSlot;
+
+        // ---- Workstation categories & rules ----
+        const wsContainer = document.getElementById("wsCategoriesContainer");
+        if (wsContainer) {
+            const cats = settings.wsCategories || [];
+            const rules = settings.bookingRules.workstations || {};
+            if (cats.length === 0) {
+                wsContainer.innerHTML = `<span class="hint">No categories yet.</span>`;
+            } else {
+                wsContainer.innerHTML = `
+                    <div style="max-height:220px;overflow:auto;">
+                        ${cats.map(c => {
+                            const r = rules[c.id] || { maxAdvanceDays: "", minAdvanceHours: "", maxDurationHours: "" };
+                            return `
+                            <div style="border-bottom:1px dashed rgba(55,65,81,0.9);padding:4px 0;">
+                                <div style="display:flex;align-items:center;gap:6px;justify-content:space-between;">
+                                    <span style="flex:1;display:flex;align-items:center;gap:6px;">
+                                        <input type="text"
+                                            data-ws-cat-label="${c.id}"
+                                            value="${c.label}"
+                                            style="flex:1;min-width:160px;padding:4px 8px;border-radius:999px;border:1px solid rgba(75,85,99,0.9);background:rgba(15,23,42,0.96);color:#e5e7eb;font-size:0.78rem;">
+                                        <span class="hint">(${c.id})</span>
+                                    </span>
+                                    <button type="button"
+                                            class="btn btn-ghost"
+                                            style="font-size:0.7rem;padding:2px 6px;"
+                                            data-ws-cat-remove="${c.id}">
+                                        Remove
+                                    </button>
+                                </div>
+                                <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;">
+                                    <div class="field" style="flex:1;min-width:120px;">
+                                        <label>Max days in advance</label>
+                                        <input type="number" min="0" data-ws-cat="${c.id}" data-field="maxAdvanceDays"
+                                            value="${r.maxAdvanceDays ?? ""}">
+                                    </div>
+                                    <div class="field" style="flex:1;min-width:120px;">
+                                        <label>Min hours before start</label>
+                                        <input type="number" min="0" data-ws-cat="${c.id}" data-field="minAdvanceHours"
+                                            value="${r.minAdvanceHours ?? ""}">
+                                    </div>
+                                    <div class="field" style="flex:1;min-width:120px;">
+                                        <label>Max booking duration (hours, blank = no limit)</label>
+                                        <input type="number" min="0" data-ws-cat="${c.id}" data-field="maxDurationHours"
+                                            value="${r.maxDurationHours ?? ""}">
+                                    </div>
+                                </div>
+                            </div>`;
+                        }).join("")}
+                    </div>
+                    </div>
+                    <div style="margin-top:6px;">
+                        <div class="field">
+                            <label>Add new category</label>
+                            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                                <input id="wsNewCatId" placeholder="ID (e.g. FOCUS)" style="flex:0.6;">
+                                <input id="wsNewCatLabel" placeholder="Label" style="flex:1;">
+                                <button class="btn btn-outline" id="wsAddCatBtn" type="button">Add</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        // ---- Meeting facilities & meeting room rules ----
+        const mfContainer = document.getElementById("meetingFacilitiesContainer");
+        if (mfContainer) {
+            const facs = settings.meetingFacilities || [];
+            const mrRules = settings.bookingRules.meetingRooms?.default || { maxAdvanceDays:"", minAdvanceHours:"", maxDurationHours:"" };
+
+            mfContainer.innerHTML = `
+            <div style="max-height:220px;overflow:auto;">
+                ${facs.length === 0 ? `<span class="hint">No facilities defined.</span>` : facs.map(f => `
+                    <div style="display:flex;justify-content:space-between;align-items:center;padding:3px 0;border-bottom:1px dashed rgba(55,65,81,0.7);gap:8px;">
+                        <span style="flex:1;display:flex;align-items:center;gap:6px;">
+                            <input type="text"
+                                data-mf-label="${f.id}"
+                                value="${f.label}"
+                                style="flex:1;min-width:160px;padding:4px 8px;border-radius:999px;border:1px solid rgba(75,85,99,0.9);background:rgba(15,23,42,0.96);color:#e5e7eb;font-size:0.78rem;">
+                            <span class="hint">(${f.id})</span>
+                        </span>
+                        <button type="button" class="btn btn-ghost" style="font-size:0.7rem;padding:2px 6px;"
+                                data-mf-remove="${f.id}">Remove</button>
+                    </div>
+                `).join("")}
+                </div>
+                <div style="margin-top:6px;">
+                    <div class="field">
+                        <label>Add facility</label>
+                        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                            <input id="mfNewId" placeholder="ID (e.g. PROJECTOR_4K)" style="flex:0.6;">
+                            <input id="mfNewLabel" placeholder="Label" style="flex:1;">
+                            <button class="btn btn-outline" id="mfAddBtn" type="button">Add</button>
+                        </div>
+                    </div>
+                </div>
+                <hr style="margin:6px 0;">
+                <div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;">
+                    <div class="field">
+                        <label>Max days in advance</label>
+                        <input type="number" min="0" id="mrMaxAdvanceDays" value="${mrRules.maxAdvanceDays ?? ""}">
+                    </div>
+                    <div class="field">
+                        <label>Min hours before start</label>
+                        <input type="number" min="0" id="mrMinAdvanceHours" value="${mrRules.minAdvanceHours ?? ""}">
+                    </div>
+                    <div class="field">
+                        <label>Max duration (hours, blank = no limit)</label>
+                        <input type="number" min="0" id="mrMaxDurationHours" value="${mrRules.maxDurationHours ?? ""}">
+                    </div>
+                </div>
+            `;
+        }
+    }
+
+
+    // Wire up changes
+    document.addEventListener("DOMContentLoaded", () => {
+        const chkAnimate = document.getElementById("setAnimateSpaces");
+        const chkLabels  = document.getElementById("setShowSpaceLabels");
+        const chkZonePc  = document.getElementById("setShowZonePeople");
+        const chkMultiWS = document.getElementById("setAllowMultipleWS");
+        const chkMultiMR = document.getElementById("setAllowMultipleMR");
+
+        if (chkAnimate) {
+            chkAnimate.addEventListener("change", () => {
+                settings.animateSpaces = chkAnimate.checked;
+                window.ovxSettings = settings;
+                save(KEY_SETTINGS, settings);
+                renderFloorConfigView();
+                renderBookingView();
+            });
+        }
+        if (chkLabels) {
+            chkLabels.addEventListener("change", () => {
+                settings.showSpaceLabels = chkLabels.checked;
+                window.ovxSettings = settings;
+                save(KEY_SETTINGS, settings);
+                renderFloorConfigView();
+                renderBookingView();
+            });
+        }
+        if (chkZonePc) {
+            chkZonePc.addEventListener("change", () => {
+                settings.showZonePeopleOnLabel = chkZonePc.checked;
+                window.ovxSettings = settings;
+                save(KEY_SETTINGS, settings);
+                renderFloorConfigView();
+                renderZonesList();
+                renderBookingView();
+            });
+        }
+
+        if (chkMultiWS) {
+            chkMultiWS.addEventListener("change", () => {
+                settings.globalBooking.allowMultipleWorkstationsPerSlot = chkMultiWS.checked;
+                save(KEY_SETTINGS, settings);
+            });
+        }
+        if (chkMultiMR) {
+            chkMultiMR.addEventListener("change", () => {
+                settings.globalBooking.allowMultipleMeetingRoomsPerSlot = chkMultiMR.checked;
+                save(KEY_SETTINGS, settings);
+            });
+        }
+
+        // Handlers that depend on dynamic settings UI
+        document.body.addEventListener("change", (e) => {
+        // workstation rules (numbers)
+        if (e.target.matches("input[data-ws-cat][data-field]")) {
+            const catId = e.target.getAttribute("data-ws-cat");
+            const field = e.target.getAttribute("data-field");
+            if (!settings.bookingRules.workstations[catId]) {
+                settings.bookingRules.workstations[catId] = { maxAdvanceDays:null, minAdvanceHours:null, maxDurationHours:null };
+            }
+            const val = e.target.value === "" ? null : Number(e.target.value);
+            settings.bookingRules.workstations[catId][field] = val;
+            save(KEY_SETTINGS, settings);
+            return;
+        }
+
+        // workstation category label edit
+        if (e.target.matches("input[data-ws-cat-label]")) {
+            const catId = e.target.getAttribute("data-ws-cat-label");
+            const newLabel = (e.target.value || "").trim();
+            const cat = (settings.wsCategories || []).find(c => c.id === catId);
+            if (cat) {
+                cat.label = newLabel || cat.id; // fallback to ID if empty
+                save(KEY_SETTINGS, settings);
+            }
+            return;
+        }
+    });
+
+
+        document.body.addEventListener("click", (e) => {
+            // add workstation category
+            if (e.target.id === "wsAddCatBtn") {
+                const idEl = document.getElementById("wsNewCatId");
+                const labelEl = document.getElementById("wsNewCatLabel");
+                const id = (idEl.value || "").trim().toUpperCase();
+                const label = (labelEl.value || "").trim();
+                if (!id || !label) {
+                    alert("Please provide both ID and label.");
+                    return;
+                }
+                if ((settings.wsCategories || []).some(c => c.id === id)) {
+                    alert("Category ID already exists.");
+                    return;
+                }
+                settings.wsCategories.push({ id, label });
+                if (!settings.bookingRules.workstations[id]) {
+                    settings.bookingRules.workstations[id] = { maxAdvanceDays:null, minAdvanceHours:null, maxDurationHours:null };
+                }
+                save(KEY_SETTINGS, settings);
+                idEl.value = "";
+                labelEl.value = "";
+                renderSettingsUI();
+            }
+
+            // remove facility
+            if (e.target.matches("[data-mf-remove]")) {
+                const id = e.target.getAttribute("data-mf-remove");
+                settings.meetingFacilities = (settings.meetingFacilities || []).filter(f => f.id !== id);
+                save(KEY_SETTINGS, settings);
+                renderSettingsUI();
+            }
+
+            // add facility
+            if (e.target.id === "mfAddBtn") {
+                const idEl = document.getElementById("mfNewId");
+                const labelEl = document.getElementById("mfNewLabel");
+                const id = (idEl.value || "").trim().toUpperCase();
+                const label = (labelEl.value || "").trim();
+                if (!id || !label) {
+                    alert("Please provide both ID and label.");
+                    return;
+                }
+                if ((settings.meetingFacilities || []).some(f => f.id === id)) {
+                    alert("Facility ID already exists.");
+                    return;
+                }
+                settings.meetingFacilities.push({ id, label });
+                save(KEY_SETTINGS, settings);
+                idEl.value = "";
+                labelEl.value = "";
+                renderSettingsUI();
+            }
+        });
+
+        document.body.addEventListener("click", (e) => {
+            if (e.target.matches("[data-ws-cat-remove]")) {
+                const catId = e.target.getAttribute("data-ws-cat-remove");
+                if (!catId) return;
+
+                if (!confirm("Remove this workstation category? Existing spaces using it will be cleared to '(not applicable)'."))
+                    return;
+
+                // 1) Remove from category list
+                settings.wsCategories = (settings.wsCategories || []).filter(c => c.id !== catId);
+
+                // 2) Remove its booking rule entry
+                if (settings.bookingRules && settings.bookingRules.workstations) {
+                    delete settings.bookingRules.workstations[catId];
+                }
+
+                // 3) Clear this category from existing spaces
+                spaces.forEach(s => {
+                    if (s.category === catId) {
+                        s.category = "";
+                    }
+                });
+                save(KEY_SPACES, spaces);
+
+                // 4) Persist settings & re-render
+                save(KEY_SETTINGS, settings);
+                renderSettingsUI();
+                renderFloorConfigView();
+                renderFloorSpacesList();
+                renderBookingView();
+            }
+        });
+
+
+        document.body.addEventListener("change", (e) => {
+        // meeting room rules (numbers)
+        if (e.target.id === "mrMaxAdvanceDays" ||
+            e.target.id === "mrMinAdvanceHours" ||
+            e.target.id === "mrMaxDurationHours") {
+
+            const r = settings.bookingRules.meetingRooms.default || { maxAdvanceDays:null, minAdvanceHours:null, maxDurationHours:null };
+            const val = e.target.value === "" ? null : Number(e.target.value);
+            if (e.target.id === "mrMaxAdvanceDays")  r.maxAdvanceDays = val;
+            if (e.target.id === "mrMinAdvanceHours") r.minAdvanceHours = val;
+            if (e.target.id === "mrMaxDurationHours") r.maxDurationHours = val;
+            settings.bookingRules.meetingRooms.default = r;
+            save(KEY_SETTINGS, settings);
+            return;
+        }
+
+        // meeting facility label edit
+        if (e.target.matches("input[data-mf-label]")) {
+            const facId = e.target.getAttribute("data-mf-label");
+            const newLabel = (e.target.value || "").trim();
+            const fac = (settings.meetingFacilities || []).find(f => f.id === facId);
+            if (fac) {
+                fac.label = newLabel || fac.id; // fallback if empty
+                save(KEY_SETTINGS, settings);
+            }
+            return;
+        }
+    });
+
+    });
+
+
+
+    /*************** INITIALISATION ***************/
+    const bkDate = document.getElementById("bkDate");
+    if (!bkDate.value) bkDate.value = new Date().toISOString().slice(0,10);
+
+    refreshBookingSelectors();
+
+    // populate facility filter options
+    const bkFacilitySelect = document.getElementById("bkFacility");
+    if (bkFacilitySelect) {
+        bkFacilitySelect.innerHTML = `<option value="">Any facilities</option>` +
+            (settings.meetingFacilities || []).map(f =>
+                `<option value="${f.id}">${f.label}</option>`
+            ).join("");
+    }
+
+    renderBuildingTree();
+    onFloorSelected(selectedFloorId);
+</script>
+</body>
+</html>
